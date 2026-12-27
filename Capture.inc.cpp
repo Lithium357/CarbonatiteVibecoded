@@ -11,11 +11,8 @@
     auto capture = [&](QString name) {
         QString path = "dist/" + platform + "-" + name + ".png";
         if (!window.grab().save(path)) qFatal("Screenshot failed");
-        QFile image(path);
-        if (!image.open(QIODevice::ReadOnly)) qFatal("Cannot read screenshot");
-        auto bytes = image.readAll().toBase64();
-        for (int i=0; i<bytes.size(); i+=1024)
-            qInfo("PNG-%s-%d:%s",qPrintable(name),i,bytes.mid(i,1024).constData());
+        // Keep the synthetic screenshot local. Never print image bytes or codes.
+        if (QFileInfo(path).size() == 0) qFatal("Empty screenshot");
     };
     QObject::connect(&other, &Session::received, [&](QByteArray, bool){
         other.sendMessage("Loud and clear. Sending the field recording now.", false);
@@ -24,14 +21,17 @@
     QObject::connect(&other, &Session::delivered, [&]{
         if (sent) return;
         sent = true;
-        other.sendMessage(QByteArray("wav\0",4)+QByteArray(48000,0), true);
+        media::Source sound;
+        sound.format = {media::Kind::Sound, 0, true, 10};
+        sound.samples.bytes = QByteArray(10 * media::Audio, 0);
+        if (!other.sendMedia(sound)) qFatal("Cannot send private media");
     });
     QObject::connect(&session, &Session::connected, [&]{
         input->setText("Can you hear me from the other side?");
         send->click();
     });
-    QObject::connect(&session, &Session::received, [&](QByteArray,bool file){
-        if(file) QTimer::singleShot(300,&app,[&]{
+    QObject::connect(&session, &Session::mediaReady, [&]{
+        QTimer::singleShot(300,&app,[&]{
             capture("chat");
             leave->click();
             if(!pages->isHidden()) qFatal("Session still active");
@@ -46,3 +46,4 @@
     });
     QTimer::singleShot(12000,&app,[]{qFatal("GUI test timed out");});
     return app.exec();
+

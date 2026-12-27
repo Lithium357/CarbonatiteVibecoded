@@ -105,8 +105,10 @@ std::optional<Bytes> open(const Secret &k, const Bytes &b) {
           EVP_DecryptUpdate(c.get(), out(r), &n, ptr(b) + 12, r.size()) == 1 &&
           EVP_CIPHER_CTX_ctrl(c.get(), EVP_CTRL_GCM_SET_TAG, 16,
                               const_cast<char *>(b.constData()) + b.size() - 16) == 1);
-    if (EVP_DecryptFinal_ex(c.get(), out(r) + n, &m) != 1)
+    if (EVP_DecryptFinal_ex(c.get(), out(r) + n, &m) != 1) {
+        if (!r.isEmpty()) OPENSSL_cleanse(r.data(), r.size());
         return {};
+    }
     return r;
 }
 } // namespace crypto

@@ -30,6 +30,7 @@ for name in libc.so.6 libcrypto.so.3 libdbus-1.so.3 libfreetype.so.6 libgssapi_k
     }
 done
 run "$build/audit_checks"
+run "$build/media_checks"
 run "$build/acvp" "$vectors"
 run "$build/session_limits"
 run "$build/loopback"

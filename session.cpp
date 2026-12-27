@@ -174,6 +174,8 @@ void Session::handshake(Bytes b) {
         prepareFlight(encapsulate(body, shared));
     derive(shared, context, "CB1 A to B", first ? tx : rx);
     derive(shared, context, "CB1 B to A", first ? rx : tx);
+    derive(shared, context, "CB1 media A to B", first ? mediaTx : mediaRx);
+    derive(shared, context, "CB1 media B to A", first ? mediaRx : mediaTx);
     identity.reset();
     kem.reset();
     state = Confirm;
@@ -293,6 +295,15 @@ void Session::read() {
                 }
         });
 }
+bool Session::sendMedia(const media::Source &source) {
+    if (state != Chat || !outgoing.isEmpty() || !source.valid() || sentMedia >= PacketLimit)
+        return false;
+    try {
+        return sendMessage(media::encode(mediaTx, ++sentMedia, source), true);
+    } catch (const std::exception &) {
+        return false;
+    }
+}
 bool Session::sendMessage(Bytes data, bool file) {
     if (state != Chat || !outgoing.isEmpty() || data.size() > (file ? Limit : 16384) ||
         data.isEmpty())
@@ -375,7 +386,11 @@ void Session::process(const Bytes &b) {
             quint8(incoming[4]) > 1)
             throw std::runtime_error("Bad length");
         if (incoming.size() == len + 5) {
-            emit received(incoming.mid(5), incoming[4] != 0);
+            auto data = incoming.mid(5);
+            if (incoming[4] && latest.accept(mediaRx, receivedMedia, data))
+                emit mediaReady();
+            else
+                emit received(data, incoming[4] != 0);
             wipe(incoming);
         }
     }
@@ -395,6 +410,9 @@ void Session::stop(QString reason) {
     kem.reset();
     OPENSSL_cleanse(tx.data, 32);
     OPENSSL_cleanse(rx.data, 32);
+    OPENSSL_cleanse(mediaTx.data, 32);
+    OPENSSL_cleanse(mediaRx.data, 32);
+    latest.clear();
     wipe(outgoing);
     wipe(incoming);
     for (auto &p : reorder)
