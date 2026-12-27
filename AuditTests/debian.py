@@ -33,7 +33,7 @@ def inventory(binary):
              owners[p], *packages[owners[p]]) for p in paths]
 
 
-def main(binary, tracker):
+def main(binary, tracker, updates):
     rows = inventory(binary)
     writer = csv.writer(sys.stdout, lineterminator="\n")
     writer.writerow(["library", "sha256", "package", "version", "source", "source_version"])
@@ -43,8 +43,19 @@ def main(binary, tracker):
     raw = Path(tracker).read_bytes()
     print("Tracker SHA256", hashlib.sha256(raw).hexdigest(), file=sys.stderr)
     data = json.loads(raw)
+    versions = {}
+    if updates:
+        # Model source version changes separately from the actual installed SBOM.
+        for line in Path(updates).read_text().splitlines():
+            pkg, revision, _, _ = line.split()
+            sources = {r[4] for r in rows if r[2].split(":")[0] == pkg}
+            if len(sources) != 1:
+                raise SystemExit("Unmatched package " + pkg)
+            versions[sources.pop()] = revision
+        print("Projected review using pinned Debian source versions", file=sys.stderr)
     count = 0
     for source, version in sorted({row[-2:] for row in rows}):
+        version = versions.get(source, version)
         if source not in data:
             print(source, "no tracker records", file=sys.stderr)
         for advisory, record in sorted(data.get(source, {}).items()):
@@ -68,6 +79,7 @@ def main(binary, tracker):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) not in (2, 3):
-        raise SystemExit("Usage: python3 debian.py trusted-binary [tracker.json]")
-    main(sys.argv[1], sys.argv[2] if len(sys.argv) == 3 else None)
+    if len(sys.argv) not in (2, 3, 4):
+        raise SystemExit("Usage: python3 debian.py trusted-binary [tracker.json [debian-updates.txt]]")
+    main(sys.argv[1], sys.argv[2] if len(sys.argv) >= 3 else None,
+         sys.argv[3] if len(sys.argv) == 4 else None)
