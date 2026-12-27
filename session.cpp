@@ -31,7 +31,11 @@ Bytes mappedAddress(const Bytes &b, const Bytes &request) {
         int padded = (len + 3) & ~3;
         if (i + padded > b.size())
             return {};
-        if (type == 0x20 && len == 8 && b[i + 1] == 1)
+        // RFC 8489 §6.3.3: discard success responses with unsupported
+        // comprehension-required attributes. Only XOR-MAPPED-ADDRESS is used.
+        if (type < 0x8000 && type != 0x20)
+            return {};
+        if (type == 0x20 && len == 8 && b[i + 1] == 1 && result.isEmpty())
             result = encode<quint32>(get<quint32>(b, i + 4) ^ 0x2112a442) +
                      encode<quint16>(get<quint16>(b, i + 2) ^ 0x2112);
         i += padded;
