@@ -1,0 +1,62 @@
+name: Build Carbonatite preview
+on:
+  push:
+    branches: [main]
+    paths: [Release.cmake]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja mingw-w64-ucrt-x86_64-qt6-base
+            mingw-w64-ucrt-x86_64-openssl
+      - shell: msys2 {0}
+        run: cmake -P Release.cmake
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist/*
+          if-no-files-found: error
+  linux:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    steps:
+      - run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates cmake ninja-build g++ qt6-base-dev libssl-dev fonts-dejavu-core libgl-dev
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: cmake -P Release.cmake
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: dist/*
+          if-no-files-found: error
+  publish:
+    needs: [windows, linux]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          sha256sum Carbonatite-* > SHA256SUMS
+          gh release create v0.1.0-preview.1 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Carbonatite 0.1.0 preview 1" --notes "Experimental and unaudited. Windows 11 x64: extract the entire ZIP and launch Carbonatite.exe. Unsigned. Linux x86-64: built on Debian 13, requires libqt6widgets6, libqt6network6, qt6-qpa-plugins and libssl3t64 (OpenSSL 3.5+). Run two copies with --local to test offline. Exchange keys over a trusted channel." ./*
