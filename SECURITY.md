@@ -13,3 +13,13 @@ Include the affected commit or release, operating system, Qt and OpenSSL version
 5. Verify the released artifacts, notify the reporter, update SelfAudit.md and track follow-up work.
 
 This procedure specifies intended handling. It makes no response-time guarantee or long-term release support commitment.
+
+## Release verification procedure
+
+1. Identify the candidate by full commit SHA and review the diff against the previous release. Check both platform jobs on that SHA. Require a fresh run for any code or dependency change.
+2. Follow [AuditTests](AuditTests/README.md) on clean builders. Check the resolved versions, review advisories and retain the target-specific inventory, logs and hashes alongside the candidate. The tracked Linux inventory is a historical example.
+3. Use a clean disposable checkout when running Release.cmake directly. It edits the build definition. Review archive contents for unexpected binaries and test material. Exercise the unpacked application on the actual supported OS. Keep test screenshots, generated codes and logs private.
+4. Record SHA-256 digests of the final archives. Use a maintainer-controlled signing identity and verify the signature and artifact digest independently before describing a release as signed. Record the expected identity through an authenticated project channel. Never check private signing material into the repository.
+5. Restrict publishing to authorized maintainers. Document tested platforms, known issues and fixes in the release notes. Keep security-sensitive changes traceable to a review and update SelfAudit.md. If a release must be withdrawn, notify users of the affected versions and replacement through the same distribution channel.
+
+The audit workflow performs disposable test builds. It has no release publishing or signing step. This procedure does not establish that existing releases were signed or that repository protection settings are enabled.

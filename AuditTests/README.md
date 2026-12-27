@@ -1,6 +1,6 @@
 # Reproduce the CB1 assessment
 
-In a fresh checkout of f0a656408ee8235bd9dd79c290b591fe5f0dc0ae use CMake 3.21+, C++20, Qt 6.4+ Widgets and Network, and OpenSSL 3.5+ with ML-KEM and ML-DSA enabled. Allow IPv4 loopback UDP. No STUN server or user data is needed.
+In a fresh checkout of 09a2b0924039e88a2ea4d902cdfd0ec5386a6ae1 use CMake 3.21+, C++20, Qt 6.4+ Widgets and Network, and OpenSSL 3.5+ with ML-KEM and ML-DSA enabled. Allow IPv4 loopback UDP. No STUN server or user data is needed.
 
 ```sh
 cmake -S . -B build-audit -DBUILD_TESTING=ON
@@ -68,7 +68,7 @@ prk = hmac.digest(salt, bytes(32), "sha512")
 print(hmac.digest(prk, b"CB1 A to B\x01", "sha512")[:32].hex())
 ```
 
-For the STUN regression, compile the same audit driver with session.cpp from 9082395. Only the final mandatory attribute assertion should fail. Restore the pinned version and rebuild. Never ship the old object.
+For the original STUN regression, use the historical audit driver and headers from a912276c76aeed89de64103bbbe2ca88c76003c0 in a disposable checkout. Build once with session.cpp from 9082395 and expect the final mandatory attribute assertion to fail. Restore the matching session.cpp and rebuild for a passing comparison. The newer timing driver requires newer session interfaces.
 
 ## Linux privacy and dependency checks
 
@@ -117,3 +117,9 @@ PY
 ```
 
 Validation used jsonschema 4.26.0. Replace the CSV with the trusted build's own inventory to generate a new bill of materials. The file hashes describe individual resolved libraries, not entire Debian packages. No dependency graph is inferred. [DependencyReview.md](DependencyReview.md) records the projected package matches and triage priorities.
+
+## Retry behavior
+
+The audit_checks timer cases are deterministic and require no network or sleeps. Run them with the application crypto checks using `ctest --test-dir build-audit -R '^audit_checks$' -V`. The synthetic STUN clock starts at the first request. Nominal send times in milliseconds are 0, 500, 1500, 3500, 7500, 15500 and 31500. The timeout is 39500. The local socket test in session_limits also checks the transmitted request bytes.
+
+For the transfer scheduler, a 600 ms first RTT produces an 1800 ms retransmission timeout. Forced loss cuts the send window to one and doubles the timeout. A retransmitted frame's ACK must not supply an RTT sample. A clean 1000 ms sample then updates the smoothed RTT to 650 ms and the timeout to 1950 ms. The socket suite separately checks cached ciphertext, duplicate ACKs and the initial four-frame limit.
