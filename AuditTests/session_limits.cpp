@@ -5,6 +5,41 @@
 #define REQUIRE(x) do { if (!(x)) qFatal("Failed: %s", #x); } while (false)
 
 struct SessionAudit {
+    static void discovery() {
+        // Replace the external service with a local socket, without DNS.
+        QUdpSocket server;
+        REQUIRE(server.bind(QHostAddress::LocalHost, 0));
+        Session s;
+        s.start(true);
+        s.state = Session::Discovery;
+        s.host = QHostAddress::LocalHost;
+        s.port = server.localPort();
+        s.stun = QByteArray::fromHex("000100002112a442000102030405060708090a0b");
+        QString reason;
+        QObject::connect(&s, &Session::ended, [&](QString value) { reason = value; });
+        auto deliver = [&](const QByteArray &payload) {
+            REQUIRE(server.writeDatagram(payload, s.host, s.socket.localPort()) == payload.size());
+            REQUIRE(s.socket.waitForReadyRead(2000));
+        };
+        auto reply = QByteArray::fromHex(
+            "010100102112a442000102030405060708090a0b00200008000121135e12a44320ff0000");
+        auto unrelated = reply;
+        unrelated[8] ^= 1;
+        deliver(unrelated);
+        REQUIRE(s.state == Session::Discovery);
+        deliver(reply.left(25));
+        REQUIRE(s.state == Session::Discovery);
+        deliver(reply);
+        REQUIRE(s.state == Session::Closed && reason.contains("STUN"));
+
+        Session timeout;
+        timeout.start(true);
+        timeout.state = Session::Discovery;
+        timeout.deadline = 0;
+        timeout.tick();
+        REQUIRE(timeout.state == Session::Closed && !timeout.socket.isOpen());
+    }
+
     static void run() {
         Session s;
         s.start(true);
@@ -52,7 +87,12 @@ struct SessionAudit {
         try { s.packet('R'); }
         catch (const std::runtime_error &) { refused = true; }
         REQUIRE(refused && s.counter == limit);
-        s.stop();
+        QString reason;
+        QObject::connect(&s, &Session::ended, [&](QString value) { reason = value; });
+        s.deadline = s.clock.elapsed() + 10000;
+        s.nextPing = 0;
+        REQUIRE(QMetaObject::invokeMethod(&s.timer, "timeout", Qt::DirectConnection));
+        REQUIRE(reason.contains("Packet limit"));
         REQUIRE(s.state == Session::Closed && !s.identity && !s.kem);
         REQUIRE(s.pending.isEmpty() && s.outgoing.isEmpty() && !s.timer.isActive());
         for (int i = 0; i < 32; ++i)
@@ -63,4 +103,5 @@ struct SessionAudit {
 int main(int argc, char **argv) {
     QCoreApplication app(argc, argv);
     SessionAudit::run();
+    SessionAudit::discovery();
 }
