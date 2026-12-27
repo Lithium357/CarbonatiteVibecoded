@@ -1,0 +1,125 @@
+# Reproduce the CB1 assessment
+
+In a fresh checkout of 09a2b0924039e88a2ea4d902cdfd0ec5386a6ae1 use CMake 3.21+, C++20, Qt 6.4+ Widgets and Network, and OpenSSL 3.5+ with ML-KEM and ML-DSA enabled. Allow IPv4 loopback UDP. No STUN server or user data is needed.
+
+```sh
+cmake -S . -B build-audit -DBUILD_TESTING=ON
+cmake --build build-audit --config Release
+ctest --test-dir build-audit -C Release --no-tests=error -V
+```
+
+On Linux also install Qt's offscreen platform plugin for gui_checks. Expect audit_checks, session_limits and session to exit 0. The authentication failure printed in the second session is intentional. A bind error invalidates the run. All tests use fatal checks even in Release.
+
+The initial two-driver run used these manual steps on Debian amd64 with Qt development packages extracted under ./qt and runtime libraries installed. Run from the root in a clean directory.
+
+```sh
+set -eu
+q=$PWD/qt/usr/include/x86_64-linux-gnu/qt6
+qt/usr/lib/qt6/libexec/moc -I$q -I$q/QtCore session.h -o moc.cpp
+g++ -std=c++20 -fPIC -I. -I$q -I$q/QtCore -I$q/QtNetwork -c crypto.cpp session.cpp moc.cpp tests.cpp && g++ crypto.o session.o moc.o tests.o -l:libQt6Network.so.6 -l:libQt6Core.so.6 -lcrypto -o loop
+g++ -std=c++20 -fPIC -I. -I$q -I$q/QtCore -I$q/QtNetwork AuditTests/audit.cpp crypto.o session.o moc.o -l:libQt6Network.so.6 -l:libQt6Core.so.6 -lcrypto -o audit && ./audit
+timeout 20 ./loop
+```
+
+Debian qt6-base-dev and qt6-base-dev-tools version 6.8.2+dfsg-9+deb13u2 had observed SHA-256 digests 63660073c1f113ea2e9370ebf4cb0cbf198195093e4520f958783e20eac163f2 and 7f2b2e72d3f42d08bdc132b53d661ca86723895d797ff9c44c28987e49398f4c respectively. These identify inputs, without attesting provenance.
+
+## Optional NIST ACVP inputs
+
+Download the five public [NIST ACVP example sets](https://github.com/usnistgov/ACVP-Server/tree/3adf0837732eab0f801b387692b2db2166687208/gen-val/json-files) once. The executable checks all five SHA-256 digests. No download happens during build or test.
+
+```sh
+set -eu
+mkdir -p build-audit/vectors
+base=https://raw.githubusercontent.com/usnistgov/ACVP-Server/3adf0837732eab0f801b387692b2db2166687208/gen-val/json-files
+for setname in ML-KEM-keyGen-FIPS203 ML-DSA-keyGen-FIPS204 ML-KEM-encapDecap-FIPS203 ML-DSA-sigGen-FIPS204 ML-DSA-sigVer-FIPS204
+do
+  curl -fsSL "$base/$setname/internalProjection.json" -o "build-audit/vectors/$setname.json"
+done
+cmake -S . -B build-audit -DBUILD_TESTING=ON -DACVP_DIR="$PWD/build-audit/vectors"
+cmake --build build-audit --config Release
+ctest --test-dir build-audit -C Release --no-tests=error -V
+```
+
+Expect five tests on Linux including acvp and gui_checks, or four on other platforms. To disable the optional target, reconfigure with -DACVP_DIR=.
+
+ML-KEM group 6 cases 96–105 include five modified ciphertexts. Compare all 32 output bytes even for implicit rejection. For ML-DSA, use pure external signatures with empty contexts. Verify sigGen group 5 case 66 and group 17 case 247, then require rejection of sigVer group 5 case 72. The provider also reproduces deterministic signature 66 and ML-KEM encapsulation group 3 case 51, then compares raw public and private keys from both keyGen group 3 case 51 seeds. Only test code supplies fixed inputs. The production wrappers use fresh randomness. Never reuse example keys outside tests.
+
+## Session boundaries
+
+session_limits uses a friend test harness to seed a synthetic chat state with disposable keys on loopback. It exercises duplicate delivery, ping replay, size and queue restrictions, retry caching, the final allowed packet, refusal of the next packet and automatic timer-driven shutdown. A synthetic STUN server exercises truncation, transaction mismatch, required attribute failure and a separate forced timeout. The counter is advanced directly to the boundary. The separate session test exercises the real handshake.
+
+## Release build comparison
+
+Run `sh AuditTests/rebuild.sh` on Linux with CMake on PATH. Pass any extra toolchain location arguments after the script name. It creates two distinct temporary build trees from the same checkout with testing disabled, prints both Release executable hashes and compares every byte before cleanup. Host, source path and compiler remain fixed.
+
+## Expected values
+
+* Provider-only block check uses the [FIPS 197 AES-256 example](https://doi.org/10.6028/NIST.FIPS.197) from the original Appendix C.3. ECB is used only to isolate one block for testing.
+* HMAC-SHA-512 uses [RFC 4231 §4.2](https://www.rfc-editor.org/rfc/rfc4231#section-4.2). The public random generator must report ready after the application requests 12 bytes.
+
+* SHA-512 uses the [NIST abc example](https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Standards-and-Guidelines/documents/examples/SHA512.pdf).
+* AES-256-GCM uses the zero key, 96-bit zero IV, one zero block, empty AAD and full tag from [OpenSSL 3.5.0 EVP fixtures](https://github.com/openssl/openssl/blob/openssl-3.5.0/test/recipes/30-test_evp_data/evpciph_aes_common.txt). Fixed IVs are fixtures only.
+* Recompute the application-specific RFC 5869 vector independently of Carbonatite with Python 3.8+.
+
+```python
+import hashlib, hmac
+salt = hashlib.sha512(b"context").digest()
+prk = hmac.digest(salt, bytes(32), "sha512")
+print(hmac.digest(prk, b"CB1 A to B\x01", "sha512")[:32].hex())
+```
+
+For the original STUN regression, use the historical audit driver and headers from a912276c76aeed89de64103bbbe2ca88c76003c0 in a disposable checkout. Build once with session.cpp from 9082395 and expect the final mandatory attribute assertion to fail. Restore the matching session.cpp and rebuild for a passing comparison. The newer timing driver requires newer session interfaces.
+
+## Linux privacy and dependency checks
+
+The GUI test injects synthetic signals into a separate build of the production window. It requires the offscreen platform so it never writes to the desktop clipboard. The Linux trace uses strace on the trusted loopback driver and checks explicit IP destinations on sendmsg, sendto, sendmmsg and connect. It fails on unexpected IP addresses or missing sends. It does not inspect payloads or establish process-wide network isolation.
+
+```sh
+python3 AuditTests/local_trace.py build-audit/loopback
+curl -fsSL https://security-tracker.debian.org/tracker/data/json -o build-audit/tracker.json
+python3 AuditTests/debian.py build-audit/Carbonatite build-audit/tracker.json > build-audit/libraries.csv
+```
+
+Use only a trusted local Debian 13 build. The inventory uses ldd, dpkg-query and library SHA-256 hashes. Omit the tracker argument to generate just the CSV. The live advisory feed changes. Scan results go to stderr. Exit 2 means records require review when the summary prints. Missing tracker entries are reported separately. A package match alone does not establish impact.
+
+For the 2026-12-27 amd64 snapshot, compare against the updated source versions and independently retest with the matching binaries. The projection leaves the installed inventory unchanged. Run each command separately because the comparison can return 2.
+
+```sh
+python3 AuditTests/debian.py build-audit/Carbonatite build-audit/tracker.json AuditTests/debian-updates.txt > build-audit/installed.csv
+timeout 180 sh AuditTests/retest.sh build-audit build-audit/vectors
+```
+
+The retest uses temporary files, verifies each pinned package digest, version and name, checks library resolution with the extracted loader and runs the five drivers. Set DEB_CACHE to a directory of package-name.deb files for offline use if the mirrors rotate. The pins were selected from Debian trixie main (Nov 21) and trixie-security main (Dec 27), using sqv with the Debian archive keyring on InRelease and SHA-256 verification of the amd64 indexes. Refresh from signed metadata for new assessments. These are historical test inputs, not a deployment lockfile.
+
+## Hosted builds and package checks
+
+The [workflow](../.github/workflows/audit.yml) pins actions and the Debian base image by commit or digest. OS and MSYS2 packages still change over time. Record actual versions from the job logs when comparing runs.
+
+On a Windows x64 MSYS2 UCRT64 shell install curl and the mingw-w64-ucrt-x86_64 packages for gcc, cmake, ninja, openssl and qt6-base. Use the five NIST downloads above. Configure with `cmake -S . -B build-audit -G Ninja -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release -DACVP_DIR="$(cygpath -m "$PWD/build-audit/vectors")"` and run the build and CTest commands above. The Linux-only offscreen driver is excluded on Windows.
+
+Run `sh AuditTests/package.sh` from the root with CMake 3.25+ and Ninja. It exercises Release.cmake in a throwaway copy, including the existing Capture.inc.cpp two-peer test. The driver sends synthetic chat and attachment data and captures screenshots of local test sessions. Logs, screenshots and archives stay in the temporary tree, which the script removes on exit. Windows also checks the platform DLL in the zip. The script does not install or publish a release.
+
+## CycloneDX and advisory review
+
+```sh
+python3 AuditTests/sbom.py AuditTests/linux-libraries.csv > build-audit/rebuilt.cdx.json
+cmp build-audit/rebuilt.cdx.json AuditTests/linux.cdx.json
+curl -fsSL https://raw.githubusercontent.com/CycloneDX/specification/1.6/schema/bom-1.6.schema.json -o build-audit/schema.json
+echo '3e92dddbc30cf7f6a02b80f0942b1a4cfd4fb1c26f1dfc4310afa9d613cafb93  build-audit/schema.json' | sha256sum -c -
+python3 - <<'PY'
+import json
+from jsonschema import Draft7Validator
+with open("build-audit/schema.json") as f:
+    validator = Draft7Validator(json.load(f))
+with open("build-audit/rebuilt.cdx.json") as f:
+    validator.validate(json.load(f))
+PY
+```
+
+Validation used jsonschema 4.26.0. Replace the CSV with the trusted build's own inventory to generate a new bill of materials. The file hashes describe individual resolved libraries, not entire Debian packages. No dependency graph is inferred. [DependencyReview.md](DependencyReview.md) records the projected package matches and triage priorities.
+
+## Retry behavior
+
+The audit_checks timer cases are deterministic and require no network or sleeps. Run them with the application crypto checks using `ctest --test-dir build-audit -R '^audit_checks$' -V`. The synthetic STUN clock starts at the first request. Nominal send times in milliseconds are 0, 500, 1500, 3500, 7500, 15500 and 31500. The timeout is 39500. The local socket test in session_limits also checks the transmitted request bytes.
+
+For the transfer scheduler, a 600 ms first RTT produces an 1800 ms retransmission timeout. Forced loss cuts the send window to one and doubles the timeout. A retransmitted frame's ACK must not supply an RTT sample. A clean 1000 ms sample then updates the smoothed RTT to 650 ms and the timeout to 1950 ms. The socket suite separately checks cached ciphertext, duplicate ACKs and the initial four-frame limit.

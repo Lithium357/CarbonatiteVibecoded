@@ -15,14 +15,21 @@ void wipe(Bytes &b) {
         OPENSSL_cleanse(b.data(), b.size());
     b.clear();
 }
-constexpr int Chunk = 1024, Window = 32;
+constexpr quint64 PacketLimit = 1ULL << 24;
+constexpr int Chunk = 1024, Window = TransferTiming::MaxWindow;
 const Bytes prefix = "CB1-";
-} // namespace
-Bytes mappedAddress(const Bytes &b, const Bytes &request) {
+// Empty endpoint means ignore the datagram. A matching, well-formed
+// success response with no usable mapping fails the transaction instead.
+struct BindingResult {
+    Bytes endpoint;
+    bool failed = false;
+};
+BindingResult bindingResult(const Bytes &b, const Bytes &request) {
     if (request.size() != 20 || b.size() < 20 || get<quint16>(b) != 0x101 ||
         get<quint16>(b, 2) != b.size() - 20 || b.mid(4, 16) != request.mid(4))
         return {};
     Bytes result;
+    bool unsupported = false;
     for (int i = 20; i < b.size();) {
         if (i + 4 > b.size())
             return {};
@@ -31,12 +38,23 @@ Bytes mappedAddress(const Bytes &b, const Bytes &request) {
         int padded = (len + 3) & ~3;
         if (i + padded > b.size())
             return {};
-        if (type == 0x20 && len == 8 && b[i + 1] == 1)
+        // RFC 8489 §6.3.3: discard success responses with unsupported
+        // comprehension-required attributes. Only XOR-MAPPED-ADDRESS is used.
+        if (type < 0x8000 && type != 0x20)
+            unsupported = true;
+        if (type == 0x20 && len == 8 && b[i + 1] == 1 && result.isEmpty())
             result = encode<quint32>(get<quint32>(b, i + 4) ^ 0x2112a442) +
                      encode<quint16>(get<quint16>(b, i + 2) ^ 0x2112);
         i += padded;
     }
-    return result;
+    if (unsupported || result.isEmpty())
+        return {{}, true};
+    return {result, false};
+}
+} // namespace
+
+Bytes mappedAddress(const Bytes &b, const Bytes &request) {
+    return bindingResult(b, request).endpoint;
 }
 void Session::start(bool local) {
     localOnly = local;
@@ -46,14 +64,14 @@ void Session::start(bool local) {
         try {
             read();
         } catch (...) {
-            stop("Peer authentication or packet validation failed.");
+            stop(counter >= PacketLimit ? "Packet limit reached. Start a new session." : "Peer authentication or packet validation failed.");
         }
     });
     connect(&timer, &QTimer::timeout, this, [this] {
         try {
             tick();
         } catch (...) {
-            stop("Session failed.");
+            stop(counter >= PacketLimit ? "Packet limit reached. Start a new session." : "Session failed.");
         }
     });
     if (!socket.bind(local ? QHostAddress::LocalHost : QHostAddress::AnyIPv4, 0)) {
@@ -83,6 +101,7 @@ void Session::start(bool local) {
     }
 }
 void Session::publish(Bytes endpoint) {
+    nextRetry = clock.elapsed() + 15000;
     state = Waiting;
     mine = endpoint + hash(publicKey(identity));
     emit address(prefix + mine.toBase64(Bytes::Base64UrlEncoding | Bytes::OmitTrailingEquals));
@@ -160,10 +179,48 @@ void Session::handshake(Bytes b) {
     state = Confirm;
 }
 Bytes Session::packet(char kind, const Bytes &payload) {
+    // Local CB1 usage policy per directional key, including control packets.
+    // A retry sends the stored ciphertext and does not consume another IV.
+    if (counter >= PacketLimit)
+        throw std::runtime_error("Session packet limit reached");
     return seal(tx, Bytes("CB1") + kind + encode(++counter), payload);
 }
-void Session::tick() {
-    auto now = clock.elapsed();
+// RFC 8489 section 6.2.1. The final wait is 16 initial RTOs.
+bool BindingTiming::due(qint64 now) {
+    if (attempts >= Requests || now < next)
+        return false;
+    ++attempts;
+    next = now + (attempts == Requests ? 8000 : 500 * (1 << (attempts - 1)));
+    return true;
+}
+
+void TransferTiming::loss() {
+    sendWindow = 1;
+    growth = 0;
+    rto = qMin<qint64>(60000, 2 * rto);
+}
+
+void TransferTiming::acknowledge(qint64 elapsed, bool retried) {
+    if (++growth >= sendWindow) {
+        growth = 0;
+        sendWindow = qMin(MaxWindow, sendWindow + 1);
+    }
+    // Karn's rule: only a unique transmission can supply a timing sample.
+    if (retried)
+        return;
+    const qint64 sample = qMax<qint64>(1, elapsed);
+    if (!smoothed) {
+        smoothed = sample;
+        deviation = sample / 2;
+    } else {
+        deviation = (3 * deviation + qAbs(smoothed - sample)) / 4;
+        smoothed = (7 * smoothed + sample) / 8;
+    }
+    rto = qBound(qint64(1000), smoothed + qMax<qint64>(15, 4 * deviation), qint64(60000));
+}
+
+void Session::tick() { tickAt(clock.elapsed()); }
+void Session::tickAt(qint64 now) {
     if (state == Closed)
         return;
     if (state == Waiting) {
@@ -174,15 +231,15 @@ void Session::tick() {
         }
         return;
     }
-    if (now >= deadline) {
-        stop(state == Discovery ? "STUN timed out." : "Direct connection timed out.");
+    if (state == Discovery) {
+        if ((!binding.attempts && now >= deadline) || binding.expired(now))
+            stop("STUN timed out.");
+        else if (!host.isNull() && binding.due(now))
+            send(stun);
         return;
     }
-    if (state == Discovery) {
-        if (!host.isNull() && now >= nextRetry) {
-            send(stun);
-            nextRetry = now + 800;
-        }
+    if (now >= deadline) {
+        stop("Direct connection timed out.");
         return;
     }
     if ((state == Handshake || state == Confirm) && now >= nextRetry) {
@@ -212,9 +269,13 @@ void Session::read() {
             continue;
         auto b = d.data();
         if (state == Discovery || state == Waiting) {
-            auto ep = mappedAddress(b, stun);
-            if (!ep.isEmpty() && ep != mine.left(6))
-                publish(ep);
+            const auto reply = bindingResult(b, stun);
+            if (reply.failed) {
+                stop("STUN binding failed. No usable mapping.");
+                return;
+            }
+            if (!reply.endpoint.isEmpty() && reply.endpoint != mine.left(6))
+                publish(reply.endpoint);
         } else if (state == Handshake && b.startsWith('H'))
             handshake(b);
         else if ((state == Confirm || state == Chat) && b.size() <= 1100 && b.startsWith("CB1"))
@@ -245,18 +306,23 @@ void Session::pump() {
     if (outgoing.isEmpty())
         return;
     auto now = clock.elapsed();
-    // Keep the entire unacknowledged range inside the receiver's reorder window.
-    while (offset < outgoing.size() &&
+    // Only retransmit the oldest outstanding frame on a timeout.
+    if (!pending.isEmpty() && now >= pending.first().retry) {
+        auto &oldest = pending.first();
+        transfer.loss();
+        oldest.retried = true;
+        oldest.retry = now + transfer.rto;
+        send(oldest.packet);
+        return;
+    }
+    while (offset < outgoing.size() && pending.size() < transfer.sendWindow &&
            (pending.isEmpty() || nextSend - pending.firstKey() < Window)) {
         auto id = nextSend++;
-        pending.insert(id, {packet('D', encode(id) + outgoing.mid(offset, Chunk)), 0});
+        auto frame = packet('D', encode(id) + outgoing.mid(offset, Chunk));
+        pending.insert(id, {frame, now + transfer.rto, now});
+        send(frame);
         offset += Chunk;
     }
-    for (auto &p : pending)
-        if (now >= p.retry) {
-            send(p.packet);
-            p.retry = now + 300;
-        }
 }
 void Session::process(const Bytes &b) {
     auto decoded = crypto::open(rx, b);
@@ -285,8 +351,10 @@ void Session::process(const Bytes &b) {
     if (state != Chat || p.size() < 8)
         return;
     auto id = get<quint64>(p);
-    if (kind == 'A' && pending.remove(id)) {
+    if (kind == 'A' && pending.contains(id)) {
+        const auto frame = pending.take(id);
         lastProgress = clock.elapsed();
+        transfer.acknowledge(lastProgress - frame.sent, frame.retried);
         if (pending.isEmpty() && offset >= outgoing.size()) {
             wipe(outgoing);
             emit delivered();
