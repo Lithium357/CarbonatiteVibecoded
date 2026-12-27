@@ -1,16 +1,16 @@
 # Reproduce the CB1 assessment
 
-In a fresh checkout of a912276c76aeed89de64103bbbe2ca88c76003c0 use CMake 3.21+, C++20, Qt 6.4+ Widgets and Network, and OpenSSL 3.5+ with ML-KEM and ML-DSA enabled. Allow IPv4 loopback UDP. No STUN server or user data is needed.
+In a fresh checkout of 311b7f387458b3dec04954326fafa974411f6774 use CMake 3.21+, C++20, Qt 6.4+ Widgets and Network, and OpenSSL 3.5+ with ML-KEM and ML-DSA enabled. Allow IPv4 loopback UDP. No STUN server or user data is needed.
 
 ```sh
 cmake -S . -B build-audit -DBUILD_TESTING=ON
-cmake --build build-audit --config Release --target audit_checks loopback
+cmake --build build-audit --config Release --target audit_checks loopback session_limits
 ctest --test-dir build-audit -C Release --no-tests=error -V
 ```
 
-Expect both audit_checks and session to exit 0. The authentication failure printed in the second session is intentional. A bind error invalidates the run. Both tests use fatal checks even in Release.
+Expect audit_checks, session_limits and session to exit 0. The authentication failure printed in the second session is intentional. A bind error invalidates the run. All tests use fatal checks even in Release.
 
-The recorded run used these equivalent manual steps on Debian amd64 with Qt development packages extracted under ./qt and runtime libraries installed. Run from the root in a clean directory.
+The initial two-driver run used these manual steps on Debian amd64 with Qt development packages extracted under ./qt and runtime libraries installed. Run from the root in a clean directory.
 
 ```sh
 set -eu
@@ -22,6 +22,31 @@ timeout 20 ./loop
 ```
 
 Debian qt6-base-dev and qt6-base-dev-tools version 6.8.2+dfsg-9+deb13u2 had observed SHA-256 digests 63660073c1f113ea2e9370ebf4cb0cbf198195093e4520f958783e20eac163f2 and 7f2b2e72d3f42d08bdc132b53d661ca86723895d797ff9c44c28987e49398f4c respectively. These identify inputs, without attesting provenance.
+
+## Optional NIST ACVP inputs
+
+Download the three public [NIST ACVP example sets](https://github.com/usnistgov/ACVP-Server/tree/3adf0837732eab0f801b387692b2db2166687208/gen-val/json-files) once. The executable checks all three SHA-256 digests. No download happens during build or test.
+
+```sh
+set -eu
+mkdir -p build-audit/vectors
+base=https://raw.githubusercontent.com/usnistgov/ACVP-Server/3adf0837732eab0f801b387692b2db2166687208/gen-val/json-files
+for setname in ML-KEM-encapDecap-FIPS203 ML-DSA-sigGen-FIPS204 ML-DSA-sigVer-FIPS204
+do
+  curl -fsSL "$base/$setname/internalProjection.json" -o "build-audit/vectors/$setname.json"
+done
+cmake -S . -B build-audit -DBUILD_TESTING=ON -DACVP_DIR="$PWD/build-audit/vectors"
+cmake --build build-audit --config Release
+ctest --test-dir build-audit -C Release --no-tests=error -V
+```
+
+Expect four tests including acvp. To disable the optional target, reconfigure with -DACVP_DIR=.
+
+ML-KEM group 6 cases 96–105 include five modified ciphertexts. Compare all 32 output bytes even for implicit rejection. For ML-DSA, use pure external signatures with empty contexts. Verify sigGen group 5 case 66 and group 17 case 247, then require rejection of sigVer group 5 case 72. This tests verification of published signatures, not reproduction of signing randomness. Never reuse example keys outside tests.
+
+## Session boundaries
+
+session_limits uses a friend test harness to seed a synthetic chat state with disposable keys on loopback. It exercises duplicate delivery, ping replay, size and queue restrictions, retry caching, the final allowed packet, refusal of the next packet and explicit stop cleanup. The counter is advanced directly to the boundary. The separate session test exercises the real handshake.
 
 ## Expected values
 
