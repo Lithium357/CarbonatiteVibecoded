@@ -1,4 +1,4 @@
-# Requires Qt 6 Widgets + Network and OpenSSL 3.5 or newer.
+# Requires Qt 6 Widgets + Network, SDL2 and OpenSSL 3.5+. Sending uses FFmpeg 7+ on PATH.
 # cmake -S . -B build -DCMAKE_PREFIX_PATH=<Qt kit> -DOPENSSL_ROOT_DIR=<OpenSSL>
 # cmake --build build --config Release
 # ctest --test-dir build -C Release --output-on-failure

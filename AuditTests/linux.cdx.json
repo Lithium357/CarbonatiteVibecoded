@@ -12,6 +12,64 @@
   "components": [
     {
       "type": "library",
+      "bom-ref": "pkg:deb/debian/libasound2t64@1.2.14-1%2Bdeb13u1?arch=amd64",
+      "name": "libasound2t64",
+      "version": "1.2.14-1+deb13u1",
+      "purl": "pkg:deb/debian/libasound2t64@1.2.14-1%2Bdeb13u1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libasound.so.2.0.0",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "0faa79c7a37189b9efcd9bff5874cd1af1c05b0cc66831733087d84cbe87e811"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "alsa-lib"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1.2.14-1+deb13u1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libasyncns0@0.8-6%2Bb5?arch=amd64",
+      "name": "libasyncns0",
+      "version": "0.8-6+b5",
+      "purl": "pkg:deb/debian/libasyncns0@0.8-6%2Bb5?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libasyncns.so.0.3.1",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "03429d16fdb490790adb62a0140573111ff8ce2f2e17937a25b93096e8570051"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "libasyncns"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "0.8-6"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:deb/debian/libatomic1@14.2.0-19?arch=amd64",
       "name": "libatomic1",
       "version": "14.2.0-19",
@@ -342,6 +400,35 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:deb/debian/libdecor-0-0@0.2.2-2?arch=amd64",
+      "name": "libdecor-0-0",
+      "version": "0.2.2-2",
+      "purl": "pkg:deb/debian/libdecor-0-0@0.2.2-2?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libdecor-0.so.0.200.2",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "4a5259c44dac64939de8d87b3983636f2619cc7fef65a25979dbd069eb42b5be"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "libdecor-0"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "0.2.2-2"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:deb/debian/libdouble-conversion3@3.3.1-1?arch=amd64",
       "name": "libdouble-conversion3",
       "version": "3.3.1-1",
@@ -366,6 +453,35 @@
         {
           "name": "debian:source-version",
           "value": "3.3.1-1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libdrm2@2.4.124-2?arch=amd64",
+      "name": "libdrm2",
+      "version": "2.4.124-2",
+      "purl": "pkg:deb/debian/libdrm2@2.4.124-2?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libdrm.so.2.124.0",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "eb7a0ac1a08aa514ed9615c137d72b4b5b84dc252aa2da30b6ae712ec6378e00"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "libdrm"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "2.4.124-2"
         }
       ]
     },
@@ -487,6 +603,35 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:deb/debian/libflac14@1.5.0%2Bds-2?arch=amd64",
+      "name": "libflac14",
+      "version": "1.5.0+ds-2",
+      "purl": "pkg:deb/debian/libflac14@1.5.0%2Bds-2?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libFLAC.so.14.0.0",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "b39619be623caffbf2b04e7a2c9cc51b4ef20af8ae0434fb2693b50ebff9090f"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "flac"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1.5.0+ds-2"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:deb/debian/libfontconfig1@2.15.0-2.3?arch=amd64",
       "name": "libfontconfig1",
       "version": "2.15.0-2.3",
@@ -540,6 +685,35 @@
         {
           "name": "debian:source-version",
           "value": "2.13.3+dfsg-1+deb13u1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libgbm1@25.0.7-2%2Bdeb13u1?arch=amd64",
+      "name": "libgbm1",
+      "version": "25.0.7-2+deb13u1",
+      "purl": "pkg:deb/debian/libgbm1@25.0.7-2%2Bdeb13u1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libgbm.so.1.0.0",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "ab1e16db65ef9809ee3bc2925c611dcb15e2d78a510c310f0193716c16ea6c2e"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "mesa"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "25.0.7-2+deb13u1"
         }
       ]
     },
@@ -1214,6 +1388,64 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:deb/debian/libmp3lame0@3.100-6%2Bb3?arch=amd64",
+      "name": "libmp3lame0",
+      "version": "3.100-6+b3",
+      "purl": "pkg:deb/debian/libmp3lame0@3.100-6%2Bb3?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libmp3lame.so.0.0.0",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "98d0d7579c760053242a1deac2ebe335b8f8636f44235580f05b732f5fa207bb"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "lame"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "3.100-6"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libmpg123-0t64@1.32.10-1%2Bdeb13u1?arch=amd64",
+      "name": "libmpg123-0t64",
+      "version": "1.32.10-1+deb13u1",
+      "purl": "pkg:deb/debian/libmpg123-0t64@1.32.10-1%2Bdeb13u1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libmpg123.so.0.48.3",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "b5963c5d72f19d4c86010150277a9630a13ce784b4f8af27659b66b69b25b3b8"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "mpg123"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1.32.10-1+deb13u1"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:deb/debian/libnettle8t64@3.10.1-1?arch=amd64",
       "name": "libnettle8t64",
       "version": "3.10.1-1",
@@ -1359,6 +1591,35 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:deb/debian/libogg0@1.3.5-3%2Bb2?arch=amd64",
+      "name": "libogg0",
+      "version": "1.3.5-3+b2",
+      "purl": "pkg:deb/debian/libogg0@1.3.5-3%2Bb2?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libogg.so.0.8.5",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "642a3280273c5ecd8e1ff6c58c9fac3bffc1da41b878c9362473f59174937f77"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "libogg"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1.3.5-3"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:deb/debian/libopengl0@1.7.0-1%2Bb2?arch=amd64",
       "name": "libopengl0",
       "version": "1.7.0-1+b2",
@@ -1383,6 +1644,35 @@
         {
           "name": "debian:source-version",
           "value": "1.7.0-1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libopus0@1.5.2-2?arch=amd64",
+      "name": "libopus0",
+      "version": "1.5.2-2",
+      "purl": "pkg:deb/debian/libopus0@1.5.2-2?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libopus.so.0.10.1",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "621e97f23655dbf2727873b7717e3b65ae8c734f84a0848f88c21edb95202357"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "opus"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1.5.2-2"
         }
       ]
     },
@@ -1572,6 +1862,45 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:deb/debian/libpulse0@17.0%2Bdfsg1-2%2Bb1?arch=amd64",
+      "name": "libpulse0",
+      "version": "17.0+dfsg1-2+b1",
+      "purl": "pkg:deb/debian/libpulse0@17.0%2Bdfsg1-2%2Bb1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libpulse.so.0.24.3",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "2bce57f25d08141a071c348021f5f3c94bc0fdcf644b3dd22a592d6f303ce8fa"
+            }
+          ]
+        },
+        {
+          "type": "file",
+          "name": "libpulsecommon-17.0.so",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "916b99b9bf3d354bdffa0aedc26480655d1ecf697e0d481ef02dc7ba5039024f"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "pulseaudio"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "17.0+dfsg1-2"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:deb/debian/libqt6core6t64@6.8.2%2Bdfsg-9%2Bdeb13u2?arch=amd64",
       "name": "libqt6core6t64",
       "version": "6.8.2+dfsg-9+deb13u2",
@@ -1746,6 +2075,35 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:deb/debian/libsamplerate0@0.2.2-4%2Bb2?arch=amd64",
+      "name": "libsamplerate0",
+      "version": "0.2.2-4+b2",
+      "purl": "pkg:deb/debian/libsamplerate0@0.2.2-4%2Bb2?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libsamplerate.so.0.2.2",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "2c6ac93554ae3297ad18e81d377c39d291141e4d40a73e6f7281e49a7fcb033b"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "libsamplerate"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "0.2.2-4"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:deb/debian/libsasl2-2@2.1.28%2Bdfsg1-9?arch=amd64",
       "name": "libsasl2-2",
       "version": "2.1.28+dfsg1-9",
@@ -1775,6 +2133,35 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:deb/debian/libsdl2-2.0-0@2.32.4%2Bdfsg-1?arch=amd64",
+      "name": "libsdl2-2.0-0",
+      "version": "2.32.4+dfsg-1",
+      "purl": "pkg:deb/debian/libsdl2-2.0-0@2.32.4%2Bdfsg-1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libSDL2-2.0.so.0.3200.4",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "ee3ccdd9b5fead3ea6b55622df02b962ef7f0afd6dc193139e5b9c088f56a43f"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "libsdl2"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "2.32.4+dfsg-1"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:deb/debian/libselinux1@3.8.1-1?arch=amd64",
       "name": "libselinux1",
       "version": "3.8.1-1",
@@ -1799,6 +2186,35 @@
         {
           "name": "debian:source-version",
           "value": "3.8.1-1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libsndfile1@1.2.2-2%2Bdeb13u1?arch=amd64",
+      "name": "libsndfile1",
+      "version": "1.2.2-2+deb13u1",
+      "purl": "pkg:deb/debian/libsndfile1@1.2.2-2%2Bdeb13u1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libsndfile.so.1.0.37",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "643e4862f5847d6e5ecb442222d93735a6d4190283df26d4b63d104141a9a056"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "libsndfile"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1.2.2-2+deb13u1"
         }
       ]
     },
@@ -1988,6 +2404,151 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:deb/debian/libvorbis0a@1.3.7-3?arch=amd64",
+      "name": "libvorbis0a",
+      "version": "1.3.7-3",
+      "purl": "pkg:deb/debian/libvorbis0a@1.3.7-3?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libvorbis.so.0.4.9",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "0685850ab1d1e71e4c162c18b26bfa41a9dd97ff22682a773df4ba6df3bc961a"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "libvorbis"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1.3.7-3"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libvorbisenc2@1.3.7-3?arch=amd64",
+      "name": "libvorbisenc2",
+      "version": "1.3.7-3",
+      "purl": "pkg:deb/debian/libvorbisenc2@1.3.7-3?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libvorbisenc.so.2.0.12",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "db5b676baf57298eedf65528ec31837f8c6fd9b7c8f03b162fc1666ce127c347"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "libvorbis"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1.3.7-3"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libwayland-client0@1.23.1-3?arch=amd64",
+      "name": "libwayland-client0",
+      "version": "1.23.1-3",
+      "purl": "pkg:deb/debian/libwayland-client0@1.23.1-3?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libwayland-client.so.0.23.1",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "6932364e0e0c77f55b889c344abaeec0c8e0330f8cb9a017e048380937f73e10"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "wayland"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1.23.1-3"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libwayland-cursor0@1.23.1-3?arch=amd64",
+      "name": "libwayland-cursor0",
+      "version": "1.23.1-3",
+      "purl": "pkg:deb/debian/libwayland-cursor0@1.23.1-3?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libwayland-cursor.so.0.23.1",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "b19fd9ab0cdb67f922261a92d3654892ed03a0ea23707889ba943ad6d4f20def"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "wayland"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1.23.1-3"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libwayland-egl1@1.23.1-3?arch=amd64",
+      "name": "libwayland-egl1",
+      "version": "1.23.1-3",
+      "purl": "pkg:deb/debian/libwayland-egl1@1.23.1-3?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libwayland-egl.so.1.23.1",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "1c8c722cbe4a412f935ec77b07506c797e3278b61e783edc6f139c940871e416"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "wayland"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1.23.1-3"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:deb/debian/libx11-6@2%3A1.8.12-1?arch=amd64",
       "name": "libx11-6",
       "version": "2:1.8.12-1",
@@ -2000,6 +2561,35 @@
             {
               "alg": "SHA-256",
               "content": "b03e563b316b8b53c7988f0ee91d6656cc425538e00947a8b14482d179e80099"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "libx11"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "2:1.8.12-1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libx11-xcb1@2%3A1.8.12-1?arch=amd64",
+      "name": "libx11-xcb1",
+      "version": "2:1.8.12-1",
+      "purl": "pkg:deb/debian/libx11-xcb1@2%3A1.8.12-1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libX11-xcb.so.1.0.0",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "c73c2e98ad556a412dd6eef44b857dbd3cc02f191db8af30968084565f60f311"
             }
           ]
         }
@@ -2075,6 +2665,35 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:deb/debian/libxcursor1@1%3A1.2.3-1?arch=amd64",
+      "name": "libxcursor1",
+      "version": "1:1.2.3-1",
+      "purl": "pkg:deb/debian/libxcursor1@1%3A1.2.3-1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libXcursor.so.1.0.2",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "0a860c0162ffa5b37d88d2075d143e4e24295416fe85bb868e2daff07d2732fd"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "libxcursor"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1:1.2.3-1"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:deb/debian/libxdmcp6@1%3A1.1.5-1?arch=amd64",
       "name": "libxdmcp6",
       "version": "1:1.1.5-1",
@@ -2104,6 +2723,93 @@
     },
     {
       "type": "library",
+      "bom-ref": "pkg:deb/debian/libxext6@2%3A1.3.4-1%2Bb3?arch=amd64",
+      "name": "libxext6",
+      "version": "2:1.3.4-1+b3",
+      "purl": "pkg:deb/debian/libxext6@2%3A1.3.4-1%2Bb3?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libXext.so.6.4.0",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "74cef58f0855cbbe23fce87566249f717e5c8ebeceee09efee393616a9b17697"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "libxext"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "2:1.3.4-1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libxfixes3@1%3A6.0.0-2%2Bb4?arch=amd64",
+      "name": "libxfixes3",
+      "version": "1:6.0.0-2+b4",
+      "purl": "pkg:deb/debian/libxfixes3@1%3A6.0.0-2%2Bb4?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libXfixes.so.3.1.0",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "85e29f4739a349d94d61db7a696f764d21dfe5c8db6ba7444af21416a0339187"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "libxfixes"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1:6.0.0-2"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libxi6@2%3A1.8.2-1?arch=amd64",
+      "name": "libxi6",
+      "version": "2:1.8.2-1",
+      "purl": "pkg:deb/debian/libxi6@2%3A1.8.2-1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libXi.so.6.1.0",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "8ca60a4e6a90bba494e601e03e792b2d440cced9985deca64431abbd78613adb"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "libxi"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "2:1.8.2-1"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "pkg:deb/debian/libxkbcommon0@1.7.0-2?arch=amd64",
       "name": "libxkbcommon0",
       "version": "1.7.0-2",
@@ -2128,6 +2834,93 @@
         {
           "name": "debian:source-version",
           "value": "1.7.0-2"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libxrandr2@2%3A1.5.4-1%2Bb3?arch=amd64",
+      "name": "libxrandr2",
+      "version": "2:1.5.4-1+b3",
+      "purl": "pkg:deb/debian/libxrandr2@2%3A1.5.4-1%2Bb3?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libXrandr.so.2.2.0",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "c99f3f78690b66428f91b5d66fa8531bcce8166e2324d34c911b61206b11ff52"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "libxrandr"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "2:1.5.4-1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libxrender1@1%3A0.9.12-1?arch=amd64",
+      "name": "libxrender1",
+      "version": "1:0.9.12-1",
+      "purl": "pkg:deb/debian/libxrender1@1%3A0.9.12-1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libXrender.so.1.3.0",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "39fed75f787ac251cba86e30ccd979e3df1f84dd73c63a75eeb86a18fd413e64"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "libxrender"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1:0.9.12-1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libxss1@1%3A1.2.3-1%2Bb3?arch=amd64",
+      "name": "libxss1",
+      "version": "1:1.2.3-1+b3",
+      "purl": "pkg:deb/debian/libxss1@1%3A1.2.3-1%2Bb3?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libXss.so.1.0.0",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "ee25b3f08bed4d97c703890fb8ba27a70e0df6af67c13161e39a1e34db3396e4"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "libxss"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1:1.2.3-1"
         }
       ]
     },

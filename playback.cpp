@@ -9,6 +9,11 @@
 #include <QVBoxLayout>
 #define SDL_MAIN_HANDLED
 #include <SDL.h>
+#ifdef Q_OS_LINUX
+#include <sys/prctl.h>
+#include <sys/resource.h>
+#include <unistd.h>
+#endif
 #ifdef Q_OS_WIN
 #include <qt_windows.h>
 #endif
@@ -42,6 +47,19 @@ QString protectionNote(Capture state) {
 }
 
 Importer::Importer() {
+#if defined(Q_OS_UNIX) && QT_VERSION >= QT_VERSION_CHECK(6, 6, 0)
+    decoder.setUnixProcessParameters(QProcess::UnixProcessFlag::CloseFileDescriptors);
+#endif
+#ifdef Q_OS_LINUX
+    decoder.setChildProcessModifier([] {
+        // Only in the decoder child, before exec. Keep output on the pipe.
+        const rlimit noFiles{0, 0}, cpu{20, 20}, addressSpace{1536ULL << 20, 1536ULL << 20};
+        if (prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) ||
+            setrlimit(RLIMIT_CORE, &noFiles) || setrlimit(RLIMIT_FSIZE, &noFiles) ||
+            setrlimit(RLIMIT_CPU, &cpu) || setrlimit(RLIMIT_AS, &addressSpace))
+            _exit(126);
+    });
+#endif
     watchdog.setSingleShot(true);
     connect(&watchdog, &QTimer::timeout, this, [this] { finish("Conversion timed out."); });
     connect(&decoder, &QProcess::readyReadStandardOutput, this, &Importer::drain);
@@ -128,6 +146,7 @@ void Importer::launch() {
     args << "pipe:1";
     auto env = QProcessEnvironment::systemEnvironment();
     env.remove("FFREPORT");
+    env.insert("OPENBLAS_NUM_THREADS", "1");
     decoder.setProcessEnvironment(env);
     decoder.setStandardInputFile(path);
     decoder.setStandardErrorFile(QProcess::nullDevice());
@@ -230,7 +249,9 @@ bool Viewer::play() {
         spec.format = AUDIO_S16LSB;
         spec.channels = 1;
         spec.samples = 512;
-        device = SDL_OpenAudioDevice(nullptr, 0, &spec, nullptr, 0);
+        const auto driver = SDL_GetCurrentAudioDriver();
+        if (driver && QByteArray(driver) != "disk")
+            device = SDL_OpenAudioDevice(nullptr, 0, &spec, nullptr, 0);
         if (device) SDL_PauseAudioDevice(device, 0);
         else SDL_QuitSubSystem(SDL_INIT_AUDIO);
     }
