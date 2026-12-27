@@ -1,6 +1,6 @@
 # Reproduce the CB1 assessment
 
-In a fresh checkout of e5960416d2e08aa289082622c98ad8b49165264f use CMake 3.21+, C++20, Qt 6.4+ Widgets and Network, and OpenSSL 3.5+ with ML-KEM and ML-DSA enabled. Allow IPv4 loopback UDP. No STUN server or user data is needed.
+In a fresh checkout of f0a656408ee8235bd9dd79c290b591fe5f0dc0ae use CMake 3.21+, C++20, Qt 6.4+ Widgets and Network, and OpenSSL 3.5+ with ML-KEM and ML-DSA enabled. Allow IPv4 loopback UDP. No STUN server or user data is needed.
 
 ```sh
 cmake -S . -B build-audit -DBUILD_TESTING=ON
@@ -90,3 +90,30 @@ timeout 180 sh AuditTests/retest.sh build-audit build-audit/vectors
 ```
 
 The retest uses temporary files, verifies each pinned package digest, version and name, checks library resolution with the extracted loader and runs the five drivers. Set DEB_CACHE to a directory of package-name.deb files for offline use if the mirrors rotate. The pins were selected from Debian trixie main (Nov 21) and trixie-security main (Dec 27), using sqv with the Debian archive keyring on InRelease and SHA-256 verification of the amd64 indexes. Refresh from signed metadata for new assessments. These are historical test inputs, not a deployment lockfile.
+
+## Hosted builds and package checks
+
+The [workflow](../.github/workflows/audit.yml) pins actions and the Debian base image by commit or digest. OS and MSYS2 packages still change over time. Record actual versions from the job logs when comparing runs.
+
+On a Windows x64 MSYS2 UCRT64 shell install curl and the mingw-w64-ucrt-x86_64 packages for gcc, cmake, ninja, openssl and qt6-base. Use the five NIST downloads above. Configure with `cmake -S . -B build-audit -G Ninja -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release -DACVP_DIR="$(cygpath -m "$PWD/build-audit/vectors")"` and run the build and CTest commands above. The Linux-only offscreen driver is excluded on Windows.
+
+Run `sh AuditTests/package.sh` from the root with CMake 3.25+ and Ninja. It exercises Release.cmake in a throwaway copy, including the existing Capture.inc.cpp two-peer test. The driver sends synthetic chat and attachment data and captures screenshots of local test sessions. Logs, screenshots and archives stay in the temporary tree, which the script removes on exit. Windows also checks the platform DLL in the zip. The script does not install or publish a release.
+
+## CycloneDX and advisory review
+
+```sh
+python3 AuditTests/sbom.py AuditTests/linux-libraries.csv > build-audit/rebuilt.cdx.json
+cmp build-audit/rebuilt.cdx.json AuditTests/linux.cdx.json
+curl -fsSL https://raw.githubusercontent.com/CycloneDX/specification/1.6/schema/bom-1.6.schema.json -o build-audit/schema.json
+echo '3e92dddbc30cf7f6a02b80f0942b1a4cfd4fb1c26f1dfc4310afa9d613cafb93  build-audit/schema.json' | sha256sum -c -
+python3 - <<'PY'
+import json
+from jsonschema import Draft7Validator
+with open("build-audit/schema.json") as f:
+    validator = Draft7Validator(json.load(f))
+with open("build-audit/rebuilt.cdx.json") as f:
+    validator.validate(json.load(f))
+PY
+```
+
+Validation used jsonschema 4.26.0. Replace the CSV with the trusted build's own inventory to generate a new bill of materials. The file hashes describe individual resolved libraries, not entire Debian packages. No dependency graph is inferred. [DependencyReview.md](DependencyReview.md) records the projected package matches and triage priorities.
