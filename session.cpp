@@ -18,12 +18,18 @@ void wipe(Bytes &b) {
 constexpr quint64 PacketLimit = 1ULL << 24;
 constexpr int Chunk = 1024, Window = 32;
 const Bytes prefix = "CB1-";
-} // namespace
-Bytes mappedAddress(const Bytes &b, const Bytes &request) {
+// Empty endpoint means ignore the datagram. A matching, well-formed
+// success response with no usable mapping fails the transaction instead.
+struct BindingResult {
+    Bytes endpoint;
+    bool failed = false;
+};
+BindingResult bindingResult(const Bytes &b, const Bytes &request) {
     if (request.size() != 20 || b.size() < 20 || get<quint16>(b) != 0x101 ||
         get<quint16>(b, 2) != b.size() - 20 || b.mid(4, 16) != request.mid(4))
         return {};
     Bytes result;
+    bool unsupported = false;
     for (int i = 20; i < b.size();) {
         if (i + 4 > b.size())
             return {};
@@ -35,13 +41,20 @@ Bytes mappedAddress(const Bytes &b, const Bytes &request) {
         // RFC 8489 §6.3.3: discard success responses with unsupported
         // comprehension-required attributes. Only XOR-MAPPED-ADDRESS is used.
         if (type < 0x8000 && type != 0x20)
-            return {};
+            unsupported = true;
         if (type == 0x20 && len == 8 && b[i + 1] == 1 && result.isEmpty())
             result = encode<quint32>(get<quint32>(b, i + 4) ^ 0x2112a442) +
                      encode<quint16>(get<quint16>(b, i + 2) ^ 0x2112);
         i += padded;
     }
-    return result;
+    if (unsupported || result.isEmpty())
+        return {{}, true};
+    return {result, false};
+}
+} // namespace
+
+Bytes mappedAddress(const Bytes &b, const Bytes &request) {
+    return bindingResult(b, request).endpoint;
 }
 void Session::start(bool local) {
     localOnly = local;
@@ -221,9 +234,13 @@ void Session::read() {
             continue;
         auto b = d.data();
         if (state == Discovery || state == Waiting) {
-            auto ep = mappedAddress(b, stun);
-            if (!ep.isEmpty() && ep != mine.left(6))
-                publish(ep);
+            const auto reply = bindingResult(b, stun);
+            if (reply.failed) {
+                stop("STUN binding failed. No usable mapping.");
+                return;
+            }
+            if (!reply.endpoint.isEmpty() && reply.endpoint != mine.left(6))
+                publish(reply.endpoint);
         } else if (state == Handshake && b.startsWith('H'))
             handshake(b);
         else if ((state == Confirm || state == Chat) && b.size() <= 1100 && b.startsWith("CB1"))
