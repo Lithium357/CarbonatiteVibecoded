@@ -20,7 +20,11 @@ for archive in dist/*.tar.gz dist/*.zip; do
         exit 1
     fi
     case "$archive" in
-        *.zip) platform=Windows; grep -i '/platforms/qwindows.dll$' contents ;;
+        *.zip)
+            platform=Windows
+            grep -i '/platforms/qwindows.dll$' contents
+            grep -Ei '/(lib)?SDL2[^/]*\.dll$' contents
+            ;;
         *) platform=Linux ;;
     esac
     test -s "dist/$platform-chat.png"
