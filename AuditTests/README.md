@@ -1,14 +1,14 @@
 # Reproduce the CB1 assessment
 
-In a fresh checkout of 311b7f387458b3dec04954326fafa974411f6774 use CMake 3.21+, C++20, Qt 6.4+ Widgets and Network, and OpenSSL 3.5+ with ML-KEM and ML-DSA enabled. Allow IPv4 loopback UDP. No STUN server or user data is needed.
+In a fresh checkout of e6e96a84037f1d1493453fdd3d801c547516d0f4 use CMake 3.21+, C++20, Qt 6.4+ Widgets and Network, and OpenSSL 3.5+ with ML-KEM and ML-DSA enabled. Allow IPv4 loopback UDP. No STUN server or user data is needed.
 
 ```sh
 cmake -S . -B build-audit -DBUILD_TESTING=ON
-cmake --build build-audit --config Release --target audit_checks loopback session_limits
+cmake --build build-audit --config Release
 ctest --test-dir build-audit -C Release --no-tests=error -V
 ```
 
-Expect audit_checks, session_limits and session to exit 0. The authentication failure printed in the second session is intentional. A bind error invalidates the run. All tests use fatal checks even in Release.
+On Linux also install Qt's offscreen platform plugin for gui_checks. Expect audit_checks, session_limits and session to exit 0. The authentication failure printed in the second session is intentional. A bind error invalidates the run. All tests use fatal checks even in Release.
 
 The initial two-driver run used these manual steps on Debian amd64 with Qt development packages extracted under ./qt and runtime libraries installed. Run from the root in a clean directory.
 
@@ -40,7 +40,7 @@ cmake --build build-audit --config Release
 ctest --test-dir build-audit -C Release --no-tests=error -V
 ```
 
-Expect four tests including acvp. To disable the optional target, reconfigure with -DACVP_DIR=.
+Expect five tests on Linux including acvp and gui_checks, or four on other platforms. To disable the optional target, reconfigure with -DACVP_DIR=.
 
 ML-KEM group 6 cases 96–105 include five modified ciphertexts. Compare all 32 output bytes even for implicit rejection. For ML-DSA, use pure external signatures with empty contexts. Verify sigGen group 5 case 66 and group 17 case 247, then require rejection of sigVer group 5 case 72. This tests verification of published signatures, not reproduction of signing randomness. Never reuse example keys outside tests.
 
@@ -62,3 +62,24 @@ print(hmac.digest(prk, b"CB1 A to B\x01", "sha512")[:32].hex())
 ```
 
 For the STUN regression, compile the same audit driver with session.cpp from 9082395. Only the final mandatory attribute assertion should fail. Restore the pinned version and rebuild. Never ship the old object.
+
+## Linux privacy and dependency checks
+
+The GUI test injects synthetic signals into a separate build of the production window. It requires the offscreen platform so it never writes to the desktop clipboard. The Linux trace uses strace on the trusted loopback driver and checks explicit IP destinations on sendmsg, sendto, sendmmsg and connect. It fails on unexpected IP addresses or missing sends. It does not inspect payloads or establish process-wide network isolation.
+
+```sh
+python3 AuditTests/local_trace.py build-audit/loopback
+curl -fsSL https://security-tracker.debian.org/tracker/data/json -o build-audit/tracker.json
+python3 AuditTests/debian.py build-audit/Carbonatite build-audit/tracker.json > build-audit/libraries.csv
+```
+
+Use only a trusted local Debian 13 build. The inventory uses ldd, dpkg-query and library SHA-256 hashes. Omit the tracker argument to generate just the CSV. The live advisory feed changes. Scan results go to stderr. Exit 2 means records require review when the summary prints. Missing tracker entries are reported separately. A package match alone does not establish impact.
+
+For the 2026-12-27 amd64 snapshot, compare against the updated source versions and independently retest with the matching binaries. The projection leaves the installed inventory unchanged. Run each command separately because the comparison can return 2.
+
+```sh
+python3 AuditTests/debian.py build-audit/Carbonatite build-audit/tracker.json AuditTests/debian-updates.txt > build-audit/installed.csv
+timeout 180 sh AuditTests/retest.sh build-audit build-audit/vectors
+```
+
+The retest uses temporary files, verifies each pinned package digest, version and name, checks library resolution with the extracted loader and runs the five drivers. Set DEB_CACHE to a directory of package-name.deb files for offline use if the mirrors rotate. The pins were selected from Debian trixie main (Nov 21) and trixie-security main (Dec 27), using sqv with the Debian archive keyring on InRelease and SHA-256 verification of the amd64 indexes. Refresh from signed metadata for new assessments. These are historical test inputs, not a deployment lockfile.
