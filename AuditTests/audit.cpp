@@ -1,6 +1,7 @@
 #include "session.h"
 #include <QDebug>
 #include <stdexcept>
+#include <openssl/rand.h>
 using namespace crypto;
 
 #define REQUIRE(x) do { if (!(x)) qFatal("Failed: %s", #x); } while (false)
@@ -11,7 +12,41 @@ template<class F> void mustReject(F operation) {
     qFatal("Expected rejection");
 }
 
+// Separate provider tests for the block primitive and the HKDF MAC.
+static void providerChecks() {
+    auto key = Bytes::fromHex("000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f");
+    auto block = Bytes::fromHex("00112233445566778899aabbccddeeff");
+    unsigned char out[64]{};
+    int n = 0, extra = 0;
+    std::unique_ptr<EVP_CIPHER_CTX, decltype(&EVP_CIPHER_CTX_free)> ctx(
+        EVP_CIPHER_CTX_new(), EVP_CIPHER_CTX_free);
+    REQUIRE(ctx && EVP_EncryptInit_ex(ctx.get(), EVP_aes_256_ecb(), nullptr,
+        reinterpret_cast<const unsigned char *>(key.constData()), nullptr) == 1);
+    REQUIRE(EVP_CIPHER_CTX_set_padding(ctx.get(), 0) == 1);
+    REQUIRE(EVP_EncryptUpdate(ctx.get(), out, &n,
+        reinterpret_cast<const unsigned char *>(block.constData()), block.size()) == 1);
+    REQUIRE(EVP_EncryptFinal_ex(ctx.get(), out + n, &extra) == 1 && n + extra == 16);
+    REQUIRE(Bytes(reinterpret_cast<char *>(out), 16).toHex() ==
+        "8ea2b7ca516745bfeafc49904b496089");
+
+    Bytes macKey(20, 0x0b);
+    size_t size = 0;
+    REQUIRE(EVP_Q_mac(nullptr, "HMAC", nullptr, "SHA512", nullptr,
+        macKey.constData(), macKey.size(), reinterpret_cast<const unsigned char *>("Hi There"),
+        8, out, sizeof out, &size) && size == 64);
+    REQUIRE(Bytes(reinterpret_cast<char *>(out), 64).toHex() ==
+        "87aa7cdea5ef619d4ff0b4241a1d6cb02379f4e2ce4ec2787ad0b30545e17cde"
+        "daa833b7d6b8a702038b274eaea3f4e4be9d914eeb61f1702e696c203a126854");
+
+    REQUIRE(crypto::random(12).size() == 12 && RAND_status() == 1);
+    auto rng = RAND_get0_public(nullptr);
+    REQUIRE(rng && EVP_RAND_get_state(rng) == EVP_RAND_STATE_READY);
+    qInfo() << "AES and HMAC passed. Public RNG" << EVP_RAND_get0_name(EVP_RAND_CTX_get0_rand(rng))
+            << "reported strength" << EVP_RAND_get_strength(rng);
+}
+
 int main() {
+    providerChecks();
     REQUIRE(hash("abc").toHex() ==
         "ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a"
         "2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f");
