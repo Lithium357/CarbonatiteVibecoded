@@ -1,0 +1,2198 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "name": "Carbonatite",
+      "description": "Linux loader inventory only. Excludes late-loaded plugins and build tools."
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libatomic1@14.2.0-19?arch=amd64",
+      "name": "libatomic1",
+      "version": "14.2.0-19",
+      "purl": "pkg:deb/debian/libatomic1@14.2.0-19?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libatomic.so.1.2.0",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "9558489f171274c220104894258f483055853ed8a23d4ff754c850ce55765aa2"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "gcc-14"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "14.2.0-19"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libb2-1@0.98.1-1.1%2Bb2?arch=amd64",
+      "name": "libb2-1",
+      "version": "0.98.1-1.1+b2",
+      "purl": "pkg:deb/debian/libb2-1@0.98.1-1.1%2Bb2?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libb2.so.1.0.4",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "3387d58bb34463a564ce9dee4677861eb89557f108c0dd9743c53f0333b3e2e4"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "libb2"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "0.98.1-1.1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libblkid1@2.41.5-0%2Bdeb13u1?arch=amd64",
+      "name": "libblkid1",
+      "version": "2.41.5-0+deb13u1",
+      "purl": "pkg:deb/debian/libblkid1@2.41.5-0%2Bdeb13u1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libblkid.so.1.1.0",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "116b712c143ac68bb59f6d8e32ed8e05e0772c730a9ba55ec544dd28916af58c"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "util-linux"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "2.41.5-0+deb13u1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libbrotli1@1.1.0-2%2Bdeb13u1?arch=amd64",
+      "name": "libbrotli1",
+      "version": "1.1.0-2+deb13u1",
+      "purl": "pkg:deb/debian/libbrotli1@1.1.0-2%2Bdeb13u1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libbrotlicommon.so.1.1.0",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "0697dd09666e2a080974470950075ee959f2391ecb173ceee50423f969032d79"
+            }
+          ]
+        },
+        {
+          "type": "file",
+          "name": "libbrotlidec.so.1.1.0",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "ff4baf3141862726c25ab08cdd94bced37dcae0c6827943d3e40fc1079969814"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "brotli"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1.1.0-2+deb13u1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libbz2-1.0@1.0.8-6?arch=amd64",
+      "name": "libbz2-1.0",
+      "version": "1.0.8-6",
+      "purl": "pkg:deb/debian/libbz2-1.0@1.0.8-6?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libbz2.so.1.0.4",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "c630f057efedc12f848710d71f40283895591e5b4608539f387895c64e0553da"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "bzip2"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1.0.8-6"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libc6@2.41-12%2Bdeb13u4?arch=amd64",
+      "name": "libc6",
+      "version": "2.41-12+deb13u4",
+      "purl": "pkg:deb/debian/libc6@2.41-12%2Bdeb13u4?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "ld-linux-x86-64.so.2",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307"
+            }
+          ]
+        },
+        {
+          "type": "file",
+          "name": "libc.so.6",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92"
+            }
+          ]
+        },
+        {
+          "type": "file",
+          "name": "libm.so.6",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3"
+            }
+          ]
+        },
+        {
+          "type": "file",
+          "name": "libresolv.so.2",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "d41dd4adacf5a35df426461dd8a92d7bdd5ba29bb61a1c3531bec0ada386f8dd"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "glibc"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "2.41-12+deb13u4"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libcap2@1%3A2.75-10%2Bdeb13u1%2Bb3?arch=amd64",
+      "name": "libcap2",
+      "version": "1:2.75-10+deb13u1+b3",
+      "purl": "pkg:deb/debian/libcap2@1%3A2.75-10%2Bdeb13u1%2Bb3?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libcap.so.2.75",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "41217b0af128444f66dee8adda52b2ceaf19da00e5b0b155e2b87b857671286b"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "libcap2"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1:2.75-10+deb13u1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libcom-err2@1.47.2-3%2Bb12?arch=amd64",
+      "name": "libcom-err2",
+      "version": "1.47.2-3+b12",
+      "purl": "pkg:deb/debian/libcom-err2@1.47.2-3%2Bb12?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libcom_err.so.2.1",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "dc4828400674492839b630c001db424cd38e5cecfcf46dbf705a637647e04bea"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "e2fsprogs"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1.47.2-3"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libcurl3t64-gnutls@8.14.1-2%2Bdeb13u7?arch=amd64",
+      "name": "libcurl3t64-gnutls",
+      "version": "8.14.1-2+deb13u7",
+      "purl": "pkg:deb/debian/libcurl3t64-gnutls@8.14.1-2%2Bdeb13u7?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libcurl-gnutls.so.4.8.0",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "66e11cde15c921f44da4b27c7b815e29bc165696fa103c632121c8277841a713"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "curl"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "8.14.1-2+deb13u7"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libdbus-1-3@1.16.2-2?arch=amd64",
+      "name": "libdbus-1-3",
+      "version": "1.16.2-2",
+      "purl": "pkg:deb/debian/libdbus-1-3@1.16.2-2?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libdbus-1.so.3.38.3",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "f8c5475204730fa615547b10b642d7e27e5954ed1c12c47507743f2b486ba5a0"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "dbus"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1.16.2-2"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libdouble-conversion3@3.3.1-1?arch=amd64",
+      "name": "libdouble-conversion3",
+      "version": "3.3.1-1",
+      "purl": "pkg:deb/debian/libdouble-conversion3@3.3.1-1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libdouble-conversion.so.3.1",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "e24833daaa56c3143a7c5d75c75e7357e3841061bd11ffee07d7ff5499da1c58"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "double-conversion"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "3.3.1-1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libduktape207@2.7.0-2%2Bb2?arch=amd64",
+      "name": "libduktape207",
+      "version": "2.7.0-2+b2",
+      "purl": "pkg:deb/debian/libduktape207@2.7.0-2%2Bb2?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libduktape.so.207",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "bf9d8bebf4819ef86bd0e5de5bf9461d47071c6fb36005708a336840ee9f52f3"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "duktape"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "2.7.0-2"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libegl1@1.7.0-1%2Bb2?arch=amd64",
+      "name": "libegl1",
+      "version": "1.7.0-1+b2",
+      "purl": "pkg:deb/debian/libegl1@1.7.0-1%2Bb2?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libEGL.so.1.1.0",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "f4b60a4618fbf760f395f64dfd53320446ba1011151a80e411742b3232b194e6"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "libglvnd"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1.7.0-1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libexpat1@2.9.0-1~deb13u1?arch=amd64",
+      "name": "libexpat1",
+      "version": "2.9.0-1~deb13u1",
+      "purl": "pkg:deb/debian/libexpat1@2.9.0-1~deb13u1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libexpat.so.1.13.0",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "36e7e50d21edcabed383bfddc594bb261c1c7cce456afdf23c5f53e849cda67c"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "expat"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "2.9.0-1~deb13u1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libffi8@3.4.8-2?arch=amd64",
+      "name": "libffi8",
+      "version": "3.4.8-2",
+      "purl": "pkg:deb/debian/libffi8@3.4.8-2?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libffi.so.8.1.4",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "922024ec5a23f7de1095b1cff2f6cbfb377b5d58cd51fd0ec2e8fe35427653e2"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "libffi"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "3.4.8-2"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libfontconfig1@2.15.0-2.3?arch=amd64",
+      "name": "libfontconfig1",
+      "version": "2.15.0-2.3",
+      "purl": "pkg:deb/debian/libfontconfig1@2.15.0-2.3?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libfontconfig.so.1.12.1",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "d6344f71a0cfd5fcb154278f0be706021f75f79d1fcc973fc4ddb1dff40ab0ee"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "fontconfig"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "2.15.0-2.3"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libfreetype6@2.13.3%2Bdfsg-1%2Bdeb13u1?arch=amd64",
+      "name": "libfreetype6",
+      "version": "2.13.3+dfsg-1+deb13u1",
+      "purl": "pkg:deb/debian/libfreetype6@2.13.3%2Bdfsg-1%2Bdeb13u1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libfreetype.so.6.20.2",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "9e376992a91e92d86809893a3b9eea22a4e27849db1686f6ca58032f79cdafb5"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "freetype"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "2.13.3+dfsg-1+deb13u1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libgcc-s1@14.2.0-19?arch=amd64",
+      "name": "libgcc-s1",
+      "version": "14.2.0-19",
+      "purl": "pkg:deb/debian/libgcc-s1@14.2.0-19?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libgcc_s.so.1",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "gcc-14"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "14.2.0-19"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libgl1@1.7.0-1%2Bb2?arch=amd64",
+      "name": "libgl1",
+      "version": "1.7.0-1+b2",
+      "purl": "pkg:deb/debian/libgl1@1.7.0-1%2Bb2?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libGL.so.1.7.0",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "b01915dfedf03be4710d3184bc62a3364880fc950043742fd5e07659b409ef1e"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "libglvnd"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1.7.0-1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libglib2.0-0t64@2.84.4-3~deb13u5?arch=amd64",
+      "name": "libglib2.0-0t64",
+      "version": "2.84.4-3~deb13u5",
+      "purl": "pkg:deb/debian/libglib2.0-0t64@2.84.4-3~deb13u5?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libgio-2.0.so.0.8400.4",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "ada55aa768da50c23a114736ac39dd8d8c62f77a5519747f99e8836e86a1fd35"
+            }
+          ]
+        },
+        {
+          "type": "file",
+          "name": "libglib-2.0.so.0.8400.4",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "980ab64e995225de1543779e3bafafac9d705904d42ca3b5eb76e7a336cc5e1d"
+            }
+          ]
+        },
+        {
+          "type": "file",
+          "name": "libgmodule-2.0.so.0.8400.4",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "cb391dc09732706a0b2b9e2bf44ebe5539708cdeb8e8dd9c4ba910a958b78bb4"
+            }
+          ]
+        },
+        {
+          "type": "file",
+          "name": "libgobject-2.0.so.0.8400.4",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "ea1b3b14267d075022abfb2a8ab1c61d568124ebba97553d7b45a4f6444abebe"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "glib2.0"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "2.84.4-3~deb13u5"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libglvnd0@1.7.0-1%2Bb2?arch=amd64",
+      "name": "libglvnd0",
+      "version": "1.7.0-1+b2",
+      "purl": "pkg:deb/debian/libglvnd0@1.7.0-1%2Bb2?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libGLdispatch.so.0.0.0",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "890baeef03fd73560a2fde85ebe9fb49ca3e90686923c5ee22101b28ec8ee7aa"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "libglvnd"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1.7.0-1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libglx0@1.7.0-1%2Bb2?arch=amd64",
+      "name": "libglx0",
+      "version": "1.7.0-1+b2",
+      "purl": "pkg:deb/debian/libglx0@1.7.0-1%2Bb2?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libGLX.so.0.0.0",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "6b9525981881bb388b8726c8862d2ac5c2484e81328738d924415692d873018c"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "libglvnd"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1.7.0-1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libgmp10@2%3A6.3.0%2Bdfsg-3?arch=amd64",
+      "name": "libgmp10",
+      "version": "2:6.3.0+dfsg-3",
+      "purl": "pkg:deb/debian/libgmp10@2%3A6.3.0%2Bdfsg-3?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libgmp.so.10.5.0",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "d15e1585c6c267296459570c8ac217ca9123044bcd4e896d2f686b32333445d2"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "gmp"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "2:6.3.0+dfsg-3"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libgnutls30t64@3.8.9-3%2Bdeb13u4?arch=amd64",
+      "name": "libgnutls30t64",
+      "version": "3.8.9-3+deb13u4",
+      "purl": "pkg:deb/debian/libgnutls30t64@3.8.9-3%2Bdeb13u4?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libgnutls.so.30.40.3",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "4b14edde42e7cbeefd8a6d88d035e096f2e6412a535388bb1d073a1c196e2822"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "gnutls28"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "3.8.9-3+deb13u4"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libgomp1@14.2.0-19?arch=amd64",
+      "name": "libgomp1",
+      "version": "14.2.0-19",
+      "purl": "pkg:deb/debian/libgomp1@14.2.0-19?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libgomp.so.1.0.0",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "6456b504ac347bd50c419667440b691f6966ad8aff5309d2f06c977fe2f9debe"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "gcc-14"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "14.2.0-19"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libgraphite2-3@1.3.14-2%2Bdeb13u1?arch=amd64",
+      "name": "libgraphite2-3",
+      "version": "1.3.14-2+deb13u1",
+      "purl": "pkg:deb/debian/libgraphite2-3@1.3.14-2%2Bdeb13u1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libgraphite2.so.3.2.1",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "5c4b17bdbd121d3c65f28c22d9c2a0504ca493d9e8fa7d7d31383c72237416b4"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "graphite2"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1.3.14-2+deb13u1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libgssapi-krb5-2@1.21.3-5%2Bdeb13u1?arch=amd64",
+      "name": "libgssapi-krb5-2",
+      "version": "1.21.3-5+deb13u1",
+      "purl": "pkg:deb/debian/libgssapi-krb5-2@1.21.3-5%2Bdeb13u1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libgssapi_krb5.so.2.2",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "c290f761873ebeac539911010526e1c5db86218bfcb29672760da46841741de0"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "krb5"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1.21.3-5+deb13u1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libharfbuzz0b@10.2.0-1%2Bdeb13u1?arch=amd64",
+      "name": "libharfbuzz0b",
+      "version": "10.2.0-1+deb13u1",
+      "purl": "pkg:deb/debian/libharfbuzz0b@10.2.0-1%2Bdeb13u1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libharfbuzz.so.0.61020.0",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "c0cc41333a8fc0c24428a61ba0af6380aabb1f0d91ac48c13ed743b06c8ccc87"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "harfbuzz"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "10.2.0-1+deb13u1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libhogweed6t64@3.10.1-1?arch=amd64",
+      "name": "libhogweed6t64",
+      "version": "3.10.1-1",
+      "purl": "pkg:deb/debian/libhogweed6t64@3.10.1-1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libhogweed.so.6.10",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "2663d9bdca20ba67d2d72f1d4c24b6fd0a3e97d5ee23e7b739788176cf904380"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "nettle"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "3.10.1-1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libicu76@76.1-4?arch=amd64",
+      "name": "libicu76",
+      "version": "76.1-4",
+      "purl": "pkg:deb/debian/libicu76@76.1-4?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libicudata.so.76.1",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "a04b2b906193fa1e40f968a3d16d7d6c844a1fafbdd5bce6e9f67b01c124ff24"
+            }
+          ]
+        },
+        {
+          "type": "file",
+          "name": "libicui18n.so.76.1",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "596132c352dc25d1e8a1f91e2c5790262ed02376d27afc14b545a1952341b3fc"
+            }
+          ]
+        },
+        {
+          "type": "file",
+          "name": "libicuuc.so.76.1",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "a8e433e81075732faf255b17d4a25ce28632e41fef1a75e727ee7f4ed73ab151"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "icu"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "76.1-4"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libidn2-0@2.3.8-2?arch=amd64",
+      "name": "libidn2-0",
+      "version": "2.3.8-2",
+      "purl": "pkg:deb/debian/libidn2-0@2.3.8-2?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libidn2.so.0.4.0",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "299cdc741f1dd0834a49d5cb44f3da26b1960bb110c1f521a084400d9b603cbf"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "libidn2"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "2.3.8-2"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libk5crypto3@1.21.3-5%2Bdeb13u1?arch=amd64",
+      "name": "libk5crypto3",
+      "version": "1.21.3-5+deb13u1",
+      "purl": "pkg:deb/debian/libk5crypto3@1.21.3-5%2Bdeb13u1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libk5crypto.so.3.1",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "c4c3221d0350f882cee0430b58d5fb289a5776c684d3156964864c8a9719dff1"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "krb5"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1.21.3-5+deb13u1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libkeyutils1@1.6.3-6?arch=amd64",
+      "name": "libkeyutils1",
+      "version": "1.6.3-6",
+      "purl": "pkg:deb/debian/libkeyutils1@1.6.3-6?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libkeyutils.so.1.10",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "e5d5a7450d08eff7d4bbcaac75ef2b94d3447c81a1b2ddf3ab85d2de4709a9a8"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "keyutils"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1.6.3-6"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libkrb5-3@1.21.3-5%2Bdeb13u1?arch=amd64",
+      "name": "libkrb5-3",
+      "version": "1.21.3-5+deb13u1",
+      "purl": "pkg:deb/debian/libkrb5-3@1.21.3-5%2Bdeb13u1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libkrb5.so.3.3",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "c4ab64e6bc2874a83e649e4439be752465da027a0041e2bb5343f81c80f0882d"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "krb5"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1.21.3-5+deb13u1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libkrb5support0@1.21.3-5%2Bdeb13u1?arch=amd64",
+      "name": "libkrb5support0",
+      "version": "1.21.3-5+deb13u1",
+      "purl": "pkg:deb/debian/libkrb5support0@1.21.3-5%2Bdeb13u1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libkrb5support.so.0.1",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "f559f051ee5d39f151a57d79f2cde475c484030098b0c73f9f7035b421b187c4"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "krb5"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1.21.3-5+deb13u1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libldap2@2.6.10%2Bdfsg-1?arch=amd64",
+      "name": "libldap2",
+      "version": "2.6.10+dfsg-1",
+      "purl": "pkg:deb/debian/libldap2@2.6.10%2Bdfsg-1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "liblber.so.2.0.200",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "ca319704dd4f58b5b3fc8510738850f03f18940544ba04bebf2fa8a23a798346"
+            }
+          ]
+        },
+        {
+          "type": "file",
+          "name": "libldap.so.2.0.200",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "e8f34e65087f24f296fa7a65a8c65383f4a7e2b532c46e40463d4e59a206c20a"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "openldap"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "2.6.10+dfsg-1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libmd4c0@0.5.2-2%2Bb1?arch=amd64",
+      "name": "libmd4c0",
+      "version": "0.5.2-2+b1",
+      "purl": "pkg:deb/debian/libmd4c0@0.5.2-2%2Bb1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libmd4c.so.0.5.2",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "f0c4381220fe58ea01660ade411d2d3bdbfffee24793a2fbb91c75f40eed8e02"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "md4c"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "0.5.2-2"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libmount1@2.41.5-0%2Bdeb13u1?arch=amd64",
+      "name": "libmount1",
+      "version": "2.41.5-0+deb13u1",
+      "purl": "pkg:deb/debian/libmount1@2.41.5-0%2Bdeb13u1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libmount.so.1.1.0",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "1654d2cf948e3608cc0d38340807d4ddac1114315a3a77f7b274c4c859cb2181"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "util-linux"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "2.41.5-0+deb13u1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libnettle8t64@3.10.1-1?arch=amd64",
+      "name": "libnettle8t64",
+      "version": "3.10.1-1",
+      "purl": "pkg:deb/debian/libnettle8t64@3.10.1-1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libnettle.so.8.10",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "34ac695c167a593d3587bd88592d33d53e5dc4035984f84446100962f57376fd"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "nettle"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "3.10.1-1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libnghttp2-14@1.64.0-1.1%2Bdeb13u1?arch=amd64",
+      "name": "libnghttp2-14",
+      "version": "1.64.0-1.1+deb13u1",
+      "purl": "pkg:deb/debian/libnghttp2-14@1.64.0-1.1%2Bdeb13u1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libnghttp2.so.14.28.3",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "207268890b5be3043575c97af4e08c8326a12321a8a83e7278681b6b6f7d5ea8"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "nghttp2"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1.64.0-1.1+deb13u1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libnghttp3-9@1.8.0-1?arch=amd64",
+      "name": "libnghttp3-9",
+      "version": "1.8.0-1",
+      "purl": "pkg:deb/debian/libnghttp3-9@1.8.0-1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libnghttp3.so.9.2.6",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "37ecaa050c23fee92d563eec8701164505ef880c00a513cbd6d1d03beeb8fa29"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "nghttp3"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1.8.0-1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libngtcp2-16@1.11.0-1%2Bdeb13u1?arch=amd64",
+      "name": "libngtcp2-16",
+      "version": "1.11.0-1+deb13u1",
+      "purl": "pkg:deb/debian/libngtcp2-16@1.11.0-1%2Bdeb13u1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libngtcp2.so.16.2.9",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "ac58fdb952991fdb624bcb275e9a9ded9e59228eb7a989c4d18b4339103f50d3"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "ngtcp2"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1.11.0-1+deb13u1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libngtcp2-crypto-gnutls8@1.11.0-1%2Bdeb13u1?arch=amd64",
+      "name": "libngtcp2-crypto-gnutls8",
+      "version": "1.11.0-1+deb13u1",
+      "purl": "pkg:deb/debian/libngtcp2-crypto-gnutls8@1.11.0-1%2Bdeb13u1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libngtcp2_crypto_gnutls.so.8.2.0",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "32ff8ebba031c45a407f0d4bb7f0f97b372089789de05e43a8d9deb97f569edf"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "ngtcp2"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1.11.0-1+deb13u1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libopengl0@1.7.0-1%2Bb2?arch=amd64",
+      "name": "libopengl0",
+      "version": "1.7.0-1+b2",
+      "purl": "pkg:deb/debian/libopengl0@1.7.0-1%2Bb2?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libOpenGL.so.0.0.0",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "b437e2bc5a58dd89f7ec78cac73ddb34b22fc724d5a2246d93ee06a8453f0e86"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "libglvnd"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1.7.0-1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libp11-kit0@0.25.5-3?arch=amd64",
+      "name": "libp11-kit0",
+      "version": "0.25.5-3",
+      "purl": "pkg:deb/debian/libp11-kit0@0.25.5-3?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libp11-kit.so.0.4.1",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "e4ae39be74740511cf8e49e80fdfc16aeee7b822ee313793da1b78ce148ba05f"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "p11-kit"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "0.25.5-3"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libpcre2-16-0@10.46-1~deb13u3?arch=amd64",
+      "name": "libpcre2-16-0",
+      "version": "10.46-1~deb13u3",
+      "purl": "pkg:deb/debian/libpcre2-16-0@10.46-1~deb13u3?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libpcre2-16.so.0.14.0",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "279f009d521cb06b3c88d5762c8595abcdc3b6c9cd2cd0fc215519bed46ae892"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "pcre2"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "10.46-1~deb13u3"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libpcre2-8-0@10.46-1~deb13u3?arch=amd64",
+      "name": "libpcre2-8-0",
+      "version": "10.46-1~deb13u3",
+      "purl": "pkg:deb/debian/libpcre2-8-0@10.46-1~deb13u3?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libpcre2-8.so.0.14.0",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "92e9b4167f9bbc237ca8f5526d82ee99ec9f8dbd0270ef1dd0ab24e2217f48e3"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "pcre2"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "10.46-1~deb13u3"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libpng16-16t64@1.6.48-1%2Bdeb13u6?arch=amd64",
+      "name": "libpng16-16t64",
+      "version": "1.6.48-1+deb13u6",
+      "purl": "pkg:deb/debian/libpng16-16t64@1.6.48-1%2Bdeb13u6?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libpng16.so.16.48.0",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "7dd8e62ca2f3b2b3bb642e485b1324b01950aad82eb63bad2c783ac94d80c001"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "libpng1.6"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1.6.48-1+deb13u6"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libproxy1v5@0.5.9-1?arch=amd64",
+      "name": "libproxy1v5",
+      "version": "0.5.9-1",
+      "purl": "pkg:deb/debian/libproxy1v5@0.5.9-1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libproxy.so.0.5.9",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "88a785edfa73af6727fcea089e008cbfbb253cd77c2532d7577e8f2c4cafc805"
+            }
+          ]
+        },
+        {
+          "type": "file",
+          "name": "libpxbackend-1.0.so",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "ca5c681cb332fb373975f2fff8e47ba65323783a3ae2c4f8aa4d152720f140fd"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "libproxy"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "0.5.9-1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libpsl5t64@0.21.2-1.1%2Bb1?arch=amd64",
+      "name": "libpsl5t64",
+      "version": "0.21.2-1.1+b1",
+      "purl": "pkg:deb/debian/libpsl5t64@0.21.2-1.1%2Bb1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libpsl.so.5.3.4",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "d9a6975db1b66ed34bdc04195a92a77b7d29b8d6affe4c35c05d7eafe5424fef"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "libpsl"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "0.21.2-1.1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libqt6core6t64@6.8.2%2Bdfsg-9%2Bdeb13u2?arch=amd64",
+      "name": "libqt6core6t64",
+      "version": "6.8.2+dfsg-9+deb13u2",
+      "purl": "pkg:deb/debian/libqt6core6t64@6.8.2%2Bdfsg-9%2Bdeb13u2?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libQt6Core.so.6.8.2",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "4b54b2e9d67a5fcf670b28e32144fd8c84d86d48f5f18e28e60bd91368d7a54a"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "qt6-base"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "6.8.2+dfsg-9+deb13u2"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libqt6dbus6@6.8.2%2Bdfsg-9%2Bdeb13u2?arch=amd64",
+      "name": "libqt6dbus6",
+      "version": "6.8.2+dfsg-9+deb13u2",
+      "purl": "pkg:deb/debian/libqt6dbus6@6.8.2%2Bdfsg-9%2Bdeb13u2?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libQt6DBus.so.6.8.2",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "af87527067ad4b421c511b8e588e2a13952970e43ec895942e76312de72b1cf0"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "qt6-base"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "6.8.2+dfsg-9+deb13u2"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libqt6gui6@6.8.2%2Bdfsg-9%2Bdeb13u2?arch=amd64",
+      "name": "libqt6gui6",
+      "version": "6.8.2+dfsg-9+deb13u2",
+      "purl": "pkg:deb/debian/libqt6gui6@6.8.2%2Bdfsg-9%2Bdeb13u2?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libQt6Gui.so.6.8.2",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "0c608f37f3eee52c8903fe0112f858c9f90df79058a1cef04489c9d7a954e960"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "qt6-base"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "6.8.2+dfsg-9+deb13u2"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libqt6network6@6.8.2%2Bdfsg-9%2Bdeb13u2?arch=amd64",
+      "name": "libqt6network6",
+      "version": "6.8.2+dfsg-9+deb13u2",
+      "purl": "pkg:deb/debian/libqt6network6@6.8.2%2Bdfsg-9%2Bdeb13u2?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libQt6Network.so.6.8.2",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "fa4c276fe804c8589adb80ded11fb59602502dc7f5d82e379ced45418ba2642b"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "qt6-base"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "6.8.2+dfsg-9+deb13u2"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libqt6widgets6@6.8.2%2Bdfsg-9%2Bdeb13u2?arch=amd64",
+      "name": "libqt6widgets6",
+      "version": "6.8.2+dfsg-9+deb13u2",
+      "purl": "pkg:deb/debian/libqt6widgets6@6.8.2%2Bdfsg-9%2Bdeb13u2?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libQt6Widgets.so.6.8.2",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "68c7784c828bb18892713b766e8caeee9976e7e6f046094090ee0aae24e64632"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "qt6-base"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "6.8.2+dfsg-9+deb13u2"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/librtmp1@2.4%2B20151223.gitfa8646d.1-2%2Bb5?arch=amd64",
+      "name": "librtmp1",
+      "version": "2.4+20151223.gitfa8646d.1-2+b5",
+      "purl": "pkg:deb/debian/librtmp1@2.4%2B20151223.gitfa8646d.1-2%2Bb5?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "librtmp.so.1",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "7d4c54c51f62085d79a4c96c7ad52f680f1f2e6d38ff7c8b8fa18d57f89df130"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "rtmpdump"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "2.4+20151223.gitfa8646d.1-2"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libsasl2-2@2.1.28%2Bdfsg1-9?arch=amd64",
+      "name": "libsasl2-2",
+      "version": "2.1.28+dfsg1-9",
+      "purl": "pkg:deb/debian/libsasl2-2@2.1.28%2Bdfsg1-9?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libsasl2.so.2.0.25",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "3f93968591811eb3972c3467c69c2968dd9cb2b51f7b7bb48de22ba8e17d13fd"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "cyrus-sasl2"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "2.1.28+dfsg1-9"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libselinux1@3.8.1-1?arch=amd64",
+      "name": "libselinux1",
+      "version": "3.8.1-1",
+      "purl": "pkg:deb/debian/libselinux1@3.8.1-1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libselinux.so.1",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "5cb5293b4e7590463b94f7b23152d54807a6a2ccaf8cac9e343908c6692c086c"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "libselinux"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "3.8.1-1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libssh2-1t64@1.11.1-1%2Bdeb13u2?arch=amd64",
+      "name": "libssh2-1t64",
+      "version": "1.11.1-1+deb13u2",
+      "purl": "pkg:deb/debian/libssh2-1t64@1.11.1-1%2Bdeb13u2?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libssh2.so.1.0.1",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "bea384b0ed8797abdba6cb31b2de38ae2a6ad38d5a1cc13fb3704863bcbb15ca"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "libssh2"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1.11.1-1+deb13u2"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libssl3t64@3.5.7-1~deb13u3?arch=amd64",
+      "name": "libssl3t64",
+      "version": "3.5.7-1~deb13u3",
+      "purl": "pkg:deb/debian/libssl3t64@3.5.7-1~deb13u3?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libcrypto.so.3",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "8ae56f0a9481280a68c19f59809cd242a07a91ad7142944d21a878221992244b"
+            }
+          ]
+        },
+        {
+          "type": "file",
+          "name": "libssl.so.3",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "9592038e92d1f41affcbb625334d0b6e788714c889104fa6d5b107cf9fd657f2"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "openssl"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "3.5.7-1~deb13u3"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libstdc%2B%2B6@14.2.0-19?arch=amd64",
+      "name": "libstdc++6",
+      "version": "14.2.0-19",
+      "purl": "pkg:deb/debian/libstdc%2B%2B6@14.2.0-19?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libstdc++.so.6.0.33",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "972bb2a18b71140dab0240f8a1f68ab3fb1d56bcd4c4f824a91b70888faf5a00"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "gcc-14"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "14.2.0-19"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libsystemd0@257.13-1~deb13u1?arch=amd64",
+      "name": "libsystemd0",
+      "version": "257.13-1~deb13u1",
+      "purl": "pkg:deb/debian/libsystemd0@257.13-1~deb13u1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libsystemd.so.0.40.0",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "c59f9015342de9c2dcb2decccb3d83218849fe3e4388c723a6528254fd7606f0"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "systemd"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "257.13-1~deb13u1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libtasn1-6@4.20.0-2%2Bdeb13u1?arch=amd64",
+      "name": "libtasn1-6",
+      "version": "4.20.0-2+deb13u1",
+      "purl": "pkg:deb/debian/libtasn1-6@4.20.0-2%2Bdeb13u1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libtasn1.so.6.6.4",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "cea637336b0855f91260714181894bcea9f345a3a97ce68d6447f6031728cabd"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "libtasn1-6"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "4.20.0-2+deb13u1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libunistring5@1.3-2?arch=amd64",
+      "name": "libunistring5",
+      "version": "1.3-2",
+      "purl": "pkg:deb/debian/libunistring5@1.3-2?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libunistring.so.5.2.0",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "9c200ec975ff24c0a259d4f6cf0d0fc1736d0c86da30fff3d499ad3d9a368b65"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "libunistring"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1.3-2"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libx11-6@2%3A1.8.12-1?arch=amd64",
+      "name": "libx11-6",
+      "version": "2:1.8.12-1",
+      "purl": "pkg:deb/debian/libx11-6@2%3A1.8.12-1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libX11.so.6.4.0",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "b03e563b316b8b53c7988f0ee91d6656cc425538e00947a8b14482d179e80099"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "libx11"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "2:1.8.12-1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libxau6@1%3A1.0.11-1?arch=amd64",
+      "name": "libxau6",
+      "version": "1:1.0.11-1",
+      "purl": "pkg:deb/debian/libxau6@1%3A1.0.11-1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libXau.so.6.0.0",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "4275ec5b14bec21770c44447b3a52977e211c7ba08745008f3a1783878e091bb"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "libxau"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1:1.0.11-1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libxcb1@1.17.0-2%2Bb1?arch=amd64",
+      "name": "libxcb1",
+      "version": "1.17.0-2+b1",
+      "purl": "pkg:deb/debian/libxcb1@1.17.0-2%2Bb1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libxcb.so.1.1.0",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "a1cde2cec9b7b8b38e4cca450c55c63651efb80a2458d76964b56b763043f533"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "libxcb"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1.17.0-2"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libxdmcp6@1%3A1.1.5-1?arch=amd64",
+      "name": "libxdmcp6",
+      "version": "1:1.1.5-1",
+      "purl": "pkg:deb/debian/libxdmcp6@1%3A1.1.5-1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libXdmcp.so.6.0.0",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "761409b24c818719f8c8a2a64a61c8ac6a3067f3d8882485dca64a98d7500040"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "libxdmcp"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1:1.1.5-1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libxkbcommon0@1.7.0-2?arch=amd64",
+      "name": "libxkbcommon0",
+      "version": "1.7.0-2",
+      "purl": "pkg:deb/debian/libxkbcommon0@1.7.0-2?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libxkbcommon.so.0.0.0",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "9f26c41577e0e036cbf42352e85b13db6bce953fb730555b4fc7de5362dc93bb"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "libxkbcommon"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1.7.0-2"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/libzstd1@1.5.7%2Bdfsg-1?arch=amd64",
+      "name": "libzstd1",
+      "version": "1.5.7+dfsg-1",
+      "purl": "pkg:deb/debian/libzstd1@1.5.7%2Bdfsg-1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libzstd.so.1.5.7",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "27f07c9a49c2c956bcfb64cd4712976586a66facbf15fc7f09bc37413b5f2b21"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "libzstd"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1.5.7+dfsg-1"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:deb/debian/zlib1g@1%3A1.3.dfsg%2Breally1.3.1-1%2Bdeb13u1?arch=amd64",
+      "name": "zlib1g",
+      "version": "1:1.3.dfsg+really1.3.1-1+deb13u1",
+      "purl": "pkg:deb/debian/zlib1g@1%3A1.3.dfsg%2Breally1.3.1-1%2Bdeb13u1?arch=amd64",
+      "components": [
+        {
+          "type": "file",
+          "name": "libz.so.1.3.1",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "6c13931760210e8b391b63a337dfe4071346c4ad6e3827694edb7b6989bb16dd"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "debian:source",
+          "value": "zlib"
+        },
+        {
+          "name": "debian:source-version",
+          "value": "1:1.3.dfsg+really1.3.1-1+deb13u1"
+        }
+      ]
+    }
+  ],
+  "compositions": [
+    {
+      "aggregate": "incomplete"
+    }
+  ]
+}
