@@ -42,7 +42,7 @@ int main(int argc, char **argv) {
                 }
             });
             QObject::connect(s, &Session::delivered, [&] {
-                if (++delivered == 2)
+                if (++delivered == 3)
                     loop.quit();
             });
         }
@@ -52,6 +52,22 @@ int main(int argc, char **argv) {
         });
         QObject::connect(&a, &Session::received, [&](auto bytes, bool file) {
             CHECK(!file && bytes == "hello");
+            ++received;
+        });
+        bool sent = false;
+        QObject::connect(&b, &Session::delivered, [&] {
+            if (sent) return;
+            sent = true;
+            media::Source sound;
+            sound.format = {media::Kind::Sound, 30, true, 2};
+            sound.samples.bytes = QByteArray(2 * media::Audio, 42);
+            CHECK(b.sendMedia(sound));
+        });
+        QObject::connect(&a, &Session::mediaReady, [&] {
+            auto &item = a.latestMedia();
+            CHECK(item.info().seconds == 30 && item.begin());
+            media::Plain part;
+            CHECK(item.read(part) && part.bytes == QByteArray(media::Audio, 42));
             ++received;
         });
         a.start(true);
@@ -68,8 +84,9 @@ int main(int argc, char **argv) {
         if (mismatch)
             CHECK(!ready && rejected);
         else
-            CHECK(received == 2 && delivered == 2);
+            CHECK(received == 3 && delivered == 3 && a.latestMedia().available());
         a.stop();
+        CHECK(!a.latestMedia().available());
         b.stop();
     }
 }

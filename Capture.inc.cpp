@@ -24,14 +24,17 @@
     QObject::connect(&other, &Session::delivered, [&]{
         if (sent) return;
         sent = true;
-        other.sendMessage(QByteArray("wav\0",4)+QByteArray(48000,0), true);
+        media::Source sound;
+        sound.format = {media::Kind::Sound, 0, true, 10};
+        sound.samples.bytes = QByteArray(10 * media::Audio, 0);
+        if (!other.sendMedia(sound)) qFatal("Cannot send private media");
     });
     QObject::connect(&session, &Session::connected, [&]{
         input->setText("Can you hear me from the other side?");
         send->click();
     });
-    QObject::connect(&session, &Session::received, [&](QByteArray,bool file){
-        if(file) QTimer::singleShot(300,&app,[&]{
+    QObject::connect(&session, &Session::mediaReady, [&]{
+        QTimer::singleShot(300,&app,[&]{
             capture("chat");
             leave->click();
             if(!pages->isHidden()) qFatal("Session still active");
@@ -46,3 +49,4 @@
     });
     QTimer::singleShot(12000,&app,[]{qFatal("GUI test timed out");});
     return app.exec();
+

@@ -6,12 +6,22 @@
 #include <QLineEdit>
 #include <QPlainTextEdit>
 #include <QPushButton>
-#include <QSaveFile>
+#include "playback.h"
+#include <QComboBox>
+#ifdef Q_OS_LINUX
+#include <sys/resource.h>
+#endif
 #include <QStackedWidget>
 #include <QVBoxLayout>
 
 // Run two copies with --local to pair on one machine, without DNS or STUN.
 int main(int argc, char **argv) {
+#ifdef Q_OS_LINUX
+    // Only lower this process's core limit. Piped crash handlers may ignore it.
+    const rlimit noCore{0, 0};
+    if (setrlimit(RLIMIT_CORE, &noCore) != 0)
+        qWarning("Could not disable core files");
+#endif
     QApplication app(argc, argv);
     bool local = app.arguments().contains("--local");
     QWidget window;
@@ -52,7 +62,7 @@ int main(int argc, char **argv) {
     };
     auto pairing = page();
     auto hint = new QLabel("Exchange both keys over a trusted channel. Your peer will see your IP "
-                           "address. This experimental protocol has not been audited.");
+                           "address. Experimental protocol. No independent audit. A peer can still record media.");
     hint->setObjectName("hint");
     hint->setWordWrap(true);
     pairing->addWidget(hint);
@@ -82,12 +92,21 @@ int main(int argc, char **argv) {
     history->setUndoRedoEnabled(false);
     history->setMaximumBlockCount(500);
     chat->addWidget(history);
-    auto save = new QPushButton("Save latest attachment…");
-    save->hide();
-    chat->addWidget(save);
+    auto view = new QPushButton;
+    view->hide();
+    chat->addWidget(view);
+    auto policy = new QComboBox;
+    policy->addItem("View once · until closed or playback ends", 0);
+    policy->addItem("View once · 10 seconds from opening", 10);
+    policy->addItem("View once · 30 seconds from opening", 30);
+    chat->addWidget(policy);
+    auto privacy = new QLabel("Metadata stripped. Only the latest item is kept. "
+                              "Peers can still record. " + media::protectionNote(media::protect(window)));
+    privacy->setWordWrap(true);
+    chat->addWidget(privacy);
     auto composer = new QHBoxLayout;
     chat->addLayout(composer);
-    auto attach = new QPushButton("Attach");
+    auto attach = new QPushButton("Send media");
     composer->addWidget(attach);
     auto input = new QLineEdit;
     input->setPlaceholderText("Write a message");
@@ -99,12 +118,8 @@ int main(int argc, char **argv) {
     auto leave = new QPushButton("End session");
     root->addWidget(leave);
     Session session;
-    QByteArray latest;
-    auto clearFile = [&] {
-        if (!latest.isEmpty())
-            OPENSSL_cleanse(latest.data(), latest.size());
-        latest.clear();
-    };
+    media::Viewer viewer(&window, session.latestMedia());
+    media::Importer importer;
     auto busy = [&](bool active) {
         send->setEnabled(!active);
         attach->setEnabled(!active);
@@ -155,41 +170,42 @@ int main(int argc, char **argv) {
         }
     });
     QObject::connect(attach, &QPushButton::clicked, [&] {
-        auto path = QFileDialog::getOpenFileName(&window, "Attach media (up to 32 MiB)");
-        if (path.isEmpty() || !pages->isVisible())
-            return;
-        QFile f(path);
-        if (!f.open(QIODevice::ReadOnly) || f.size() < 1 || f.size() > Session::Limit - 13) {
-            status->setText("Choose a readable file up to 32 MiB.");
-            return;
-        }
-        auto data = f.read(Session::Limit + 1);
-        auto ext = QFileInfo(path).suffix().toLower().toLatin1();
-        if (ext.size() > 12)
-            ext.clear();
-        if (data.size() != f.size() || !session.sendMessage(ext + char(0) + data, true)) {
-            status->setText("Could not send attachment.");
-            return;
-        }
-        history->appendPlainText("You    " + QFileInfo(path).fileName());
+        auto path = QFileDialog::getOpenFileName(&window,
+            "Send once · 32 MiB max · clips up to 18 s · audio up to 3 min", {},
+            "Media (*.jpg *.jpeg *.png *.mp4 *.mov *.webm *.mp3 *.wav *.ogg *.flac)");
+        if (path.isEmpty() || !pages->isVisible()) return;
         busy(true);
+        status->setText("Preparing media and removing metadata…");
+        importer.start(path, policy->currentData().toInt(),
+            [&](const media::Source &source, QString error) {
+                if (!error.isEmpty() || !session.sendMedia(source)) {
+                    busy(false);
+                    status->setText(error.isEmpty() ? "Could not send media." : error);
+                    return;
+                }
+                status->setText("Sending encrypted media…");
+                history->appendPlainText("You    Private media · view once");
+            });
+    });
+    QObject::connect(&session, &Session::mediaReady, [&] {
+        viewer.reset(false); // the previous key has already been replaced
+        auto f = session.latestMedia().info();
+        QString type = f.kind == media::Kind::Image ? "Image" :
+                       f.kind == media::Kind::Clip ? (f.sound ? "Video" : "Silent video") : "Audio";
+        QString rule = f.seconds ? QString(" · %1 s from opening").arg(f.seconds)
+                                 : QString(" · until closed or playback ends");
+        history->appendPlainText("Peer    " + type + " · view once");
+        view->setText("Open " + type.toLower() + " once" + rule);
+        view->show();
+    });
+    QObject::connect(view, &QPushButton::clicked, [&] {
+        view->hide();
+        if (!viewer.play())
+            status->setText("Media unavailable. Check your playback device.");
     });
     QObject::connect(&session, &Session::received, [&](QByteArray data, bool file) {
         if (file) {
-            auto split = data.indexOf(char(0));
-            if (split < 0 || split > 12)
-                return;
-            auto ext = data.left(split);
-            clearFile();
-            latest = data.mid(split + 1);
-            save->setProperty("suffix",
-                              QStringList{"jpg", "jpeg", "png", "webp", "gif", "mp4", "mov", "mkv",
-                                          "webm", "wav", "ogg", "mp3", "m4a", "flac", "opus", "aac"}
-                                      .contains(ext)
-                                  ? ext
-                                  : QByteArray("bin"));
-            history->appendPlainText(QString("Peer    Attachment · %1 bytes").arg(data.size()));
-            save->show();
+            status->setText("Rejected invalid or legacy media. Both peers need ephemeral media support.");
         } else {
             auto text = QString::fromUtf8(data);
             text.replace('\n', ' ');
@@ -197,19 +213,11 @@ int main(int argc, char **argv) {
             history->appendPlainText("Peer    " + text);
         }
     });
-    QObject::connect(save, &QPushButton::clicked, [&] {
-        auto snapshot = latest;
-        auto path = QFileDialog::getSaveFileName(
-            &window, "Save attachment as", "attachment." + save->property("suffix").toString());
-        if (path.isEmpty() || !pages->isVisible())
-            return;
-        QSaveFile f(path);
-        if (!f.open(QIODevice::WriteOnly) || f.write(snapshot) != snapshot.size() || !f.commit())
-            status->setText("Save failed.");
-    });
     QObject::connect(&session, &Session::ended, [&](QString reason) {
         clearCodes();
-        clearFile();
+        importer.cancel();
+        viewer.reset();
+        view->hide();
         history->clear();
         input->clear();
         pages->hide();

@@ -11,7 +11,7 @@ file(WRITE build/capture.cpp "${source}")
 file(WRITE build/targets.cmake [=[
 add_executable(capture build/capture.cpp)
 target_include_directories(capture PRIVATE .)
-target_link_libraries(capture PRIVATE protocol Qt6::Widgets)
+target_link_libraries(capture PRIVATE playback)
 ]=])
 file(READ CMakeLists.txt project)
 file(WRITE build/ci.txt "${project}\ninclude(build/targets.cmake)\n")
@@ -53,3 +53,4 @@ else()
   run(build/capture --local)
   file(ARCHIVE_CREATE OUTPUT dist/Carbonatite-Linux-x64.tar.gz PATHS build/Carbonatite FORMAT gnutar COMPRESSION GZip)
 endif()
+

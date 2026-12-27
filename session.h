@@ -1,5 +1,5 @@
 #pragma once
-#include "crypto.h"
+#include "media.h"
 #include <QElapsedTimer>
 #include <QMap>
 #include <QTimer>
@@ -30,11 +30,14 @@ class Session : public QObject {
     void start(bool local);
     bool pair(QByteArray code);
     bool sendMessage(QByteArray data, bool file);
+    bool sendMedia(const media::Source &source);
+    media::Item &latestMedia() { return latest; }
     void stop(QString reason = "Session ended");
   signals:
     void address(QByteArray code);
     void connected();
     void received(QByteArray data, bool file);
+    void mediaReady();
     void delivered();
     void ended(QString reason);
 
@@ -50,7 +53,9 @@ class Session : public QObject {
     bool localOnly = false, first = false;
     Bytes stun, mine, peer, context, flight, pieces[12];
     crypto::Key identity{nullptr, EVP_PKEY_free}, kem{nullptr, EVP_PKEY_free};
-    crypto::Secret tx, rx;
+    crypto::Secret tx, rx, mediaTx, mediaRx;
+    quint64 sentMedia = 0, receivedMedia = 0;
+    media::Item latest;
     qint64 deadline = 0, nextRetry = 0, nextPing = 0, lastProgress = 0;
     quint64 counter = 0, lastPing = 0, nextSend = 1, nextReceive = 1;
     BindingTiming binding;
