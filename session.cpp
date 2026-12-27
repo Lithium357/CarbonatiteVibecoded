@@ -15,6 +15,7 @@ void wipe(Bytes &b) {
         OPENSSL_cleanse(b.data(), b.size());
     b.clear();
 }
+constexpr quint64 PacketLimit = 1ULL << 24;
 constexpr int Chunk = 1024, Window = 32;
 const Bytes prefix = "CB1-";
 } // namespace
@@ -50,14 +51,14 @@ void Session::start(bool local) {
         try {
             read();
         } catch (...) {
-            stop("Peer authentication or packet validation failed.");
+            stop(counter >= PacketLimit ? "Packet limit reached. Start a new session." : "Peer authentication or packet validation failed.");
         }
     });
     connect(&timer, &QTimer::timeout, this, [this] {
         try {
             tick();
         } catch (...) {
-            stop("Session failed.");
+            stop(counter >= PacketLimit ? "Packet limit reached. Start a new session." : "Session failed.");
         }
     });
     if (!socket.bind(local ? QHostAddress::LocalHost : QHostAddress::AnyIPv4, 0)) {
@@ -164,6 +165,10 @@ void Session::handshake(Bytes b) {
     state = Confirm;
 }
 Bytes Session::packet(char kind, const Bytes &payload) {
+    // Local CB1 usage policy per directional key, including control packets.
+    // A retry sends the stored ciphertext and does not consume another IV.
+    if (counter >= PacketLimit)
+        throw std::runtime_error("Session packet limit reached");
     return seal(tx, Bytes("CB1") + kind + encode(++counter), payload);
 }
 void Session::tick() {
