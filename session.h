@@ -6,6 +6,23 @@
 #include <QUdpSocket>
 
 QByteArray mappedAddress(const QByteArray &response, const QByteArray &request);
+// Per-peer millisecond timers. No network or wall clock is required to test them.
+struct TransferTiming {
+    static constexpr int MaxWindow = 32;
+    int sendWindow = 4, growth = 0;
+    qint64 rto = 1000, smoothed = 0, deviation = 0;
+    void loss();
+    void acknowledge(qint64 elapsed, bool retried);
+};
+
+struct BindingTiming {
+    static constexpr int Requests = 7;
+    int attempts = 0;
+    qint64 next = 0;
+    bool due(qint64 now);
+    bool expired(qint64 now) const { return attempts == Requests && now >= next; }
+};
+
 class Session : public QObject {
     Q_OBJECT
   public:
@@ -36,9 +53,12 @@ class Session : public QObject {
     crypto::Secret tx, rx;
     qint64 deadline = 0, nextRetry = 0, nextPing = 0, lastProgress = 0;
     quint64 counter = 0, lastPing = 0, nextSend = 1, nextReceive = 1;
+    BindingTiming binding;
+    TransferTiming transfer;
     struct Pending {
         Bytes packet;
-        qint64 retry;
+        qint64 retry, sent = -1;
+        bool retried = false;
     };
     QMap<quint64, Pending> pending;
     QMap<quint64, Bytes> reorder;
@@ -47,6 +67,7 @@ class Session : public QObject {
     void send(const Bytes &);
     void publish(Bytes endpoint);
     void tick();
+    void tickAt(qint64 now);
     void read();
     void handshake(Bytes);
     void prepareFlight(const Bytes &);

@@ -45,7 +45,35 @@ static void providerChecks() {
             << "reported strength" << EVP_RAND_get_strength(rng);
 }
 
+static void timingChecks() {
+    BindingTiming binding;
+    for (qint64 at : {0, 500, 1500, 3500, 7500, 15500, 31500}) {
+        REQUIRE(!binding.due(at - 1));
+        REQUIRE(binding.due(at));
+        REQUIRE(!binding.due(at));
+    }
+    REQUIRE(!binding.expired(39499) && binding.expired(39500) && !binding.due(39500));
+    TransferTiming sender;
+    REQUIRE(sender.sendWindow == 4 && sender.rto == 1000);
+    sender.acknowledge(600, false);
+    REQUIRE(sender.smoothed == 600 && sender.deviation == 300 && sender.rto == 1800);
+    sender.loss();
+    REQUIRE(sender.sendWindow == 1 && sender.rto == 3600);
+    sender.acknowledge(1200, true);
+    REQUIRE(sender.smoothed == 600 && sender.rto == 3600);
+    sender.acknowledge(1000, false);
+    REQUIRE(sender.smoothed == 650 && sender.deviation == 325 && sender.rto == 1950);
+    for (int i = 0; i < 1000; ++i)
+        sender.acknowledge(10, false);
+    REQUIRE(sender.sendWindow == 32 && sender.rto == 1000);
+    for (int i = 0; i < 16; ++i)
+        sender.loss();
+    REQUIRE(sender.rto == 60000 && sender.sendWindow == 1);
+    qInfo() << "STUN schedule and transfer timing passed";
+}
+
 int main() {
+    timingChecks();
     providerChecks();
     REQUIRE(hash("abc").toHex() ==
         "ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a"
