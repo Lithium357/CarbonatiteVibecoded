@@ -1,6 +1,6 @@
 # Reproduce the CB1 assessment
 
-In a fresh checkout of 3e6f52b74c425c06efc5955709e4ec4317e18e32 use CMake 3.21+, C++20, Qt 6.4+ Widgets and Network, and OpenSSL 3.5+ with ML-KEM and ML-DSA enabled. Allow IPv4 loopback UDP. No STUN server or user data is needed.
+In a fresh checkout of e5960416d2e08aa289082622c98ad8b49165264f use CMake 3.21+, C++20, Qt 6.4+ Widgets and Network, and OpenSSL 3.5+ with ML-KEM and ML-DSA enabled. Allow IPv4 loopback UDP. No STUN server or user data is needed.
 
 ```sh
 cmake -S . -B build-audit -DBUILD_TESTING=ON
