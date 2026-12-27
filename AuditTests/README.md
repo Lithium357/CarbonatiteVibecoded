@@ -1,6 +1,6 @@
 # Reproduce the CB1 assessment
 
-In a fresh checkout of e6e96a84037f1d1493453fdd3d801c547516d0f4 use CMake 3.21+, C++20, Qt 6.4+ Widgets and Network, and OpenSSL 3.5+ with ML-KEM and ML-DSA enabled. Allow IPv4 loopback UDP. No STUN server or user data is needed.
+In a fresh checkout of 3e6f52b74c425c06efc5955709e4ec4317e18e32 use CMake 3.21+, C++20, Qt 6.4+ Widgets and Network, and OpenSSL 3.5+ with ML-KEM and ML-DSA enabled. Allow IPv4 loopback UDP. No STUN server or user data is needed.
 
 ```sh
 cmake -S . -B build-audit -DBUILD_TESTING=ON
@@ -25,13 +25,13 @@ Debian qt6-base-dev and qt6-base-dev-tools version 6.8.2+dfsg-9+deb13u2 had obse
 
 ## Optional NIST ACVP inputs
 
-Download the three public [NIST ACVP example sets](https://github.com/usnistgov/ACVP-Server/tree/3adf0837732eab0f801b387692b2db2166687208/gen-val/json-files) once. The executable checks all three SHA-256 digests. No download happens during build or test.
+Download the five public [NIST ACVP example sets](https://github.com/usnistgov/ACVP-Server/tree/3adf0837732eab0f801b387692b2db2166687208/gen-val/json-files) once. The executable checks all five SHA-256 digests. No download happens during build or test.
 
 ```sh
 set -eu
 mkdir -p build-audit/vectors
 base=https://raw.githubusercontent.com/usnistgov/ACVP-Server/3adf0837732eab0f801b387692b2db2166687208/gen-val/json-files
-for setname in ML-KEM-encapDecap-FIPS203 ML-DSA-sigGen-FIPS204 ML-DSA-sigVer-FIPS204
+for setname in ML-KEM-keyGen-FIPS203 ML-DSA-keyGen-FIPS204 ML-KEM-encapDecap-FIPS203 ML-DSA-sigGen-FIPS204 ML-DSA-sigVer-FIPS204
 do
   curl -fsSL "$base/$setname/internalProjection.json" -o "build-audit/vectors/$setname.json"
 done
@@ -42,13 +42,20 @@ ctest --test-dir build-audit -C Release --no-tests=error -V
 
 Expect five tests on Linux including acvp and gui_checks, or four on other platforms. To disable the optional target, reconfigure with -DACVP_DIR=.
 
-ML-KEM group 6 cases 96–105 include five modified ciphertexts. Compare all 32 output bytes even for implicit rejection. For ML-DSA, use pure external signatures with empty contexts. Verify sigGen group 5 case 66 and group 17 case 247, then require rejection of sigVer group 5 case 72. This tests verification of published signatures, not reproduction of signing randomness. Never reuse example keys outside tests.
+ML-KEM group 6 cases 96–105 include five modified ciphertexts. Compare all 32 output bytes even for implicit rejection. For ML-DSA, use pure external signatures with empty contexts. Verify sigGen group 5 case 66 and group 17 case 247, then require rejection of sigVer group 5 case 72. The provider also reproduces deterministic signature 66 and ML-KEM encapsulation group 3 case 51, then compares raw public and private keys from both keyGen group 3 case 51 seeds. Only test code supplies fixed inputs. The production wrappers use fresh randomness. Never reuse example keys outside tests.
 
 ## Session boundaries
 
-session_limits uses a friend test harness to seed a synthetic chat state with disposable keys on loopback. It exercises duplicate delivery, ping replay, size and queue restrictions, retry caching, the final allowed packet, refusal of the next packet and explicit stop cleanup. The counter is advanced directly to the boundary. The separate session test exercises the real handshake.
+session_limits uses a friend test harness to seed a synthetic chat state with disposable keys on loopback. It exercises duplicate delivery, ping replay, size and queue restrictions, retry caching, the final allowed packet, refusal of the next packet and automatic timer-driven shutdown. A synthetic STUN server exercises truncation, transaction mismatch, required attribute failure and a separate forced timeout. The counter is advanced directly to the boundary. The separate session test exercises the real handshake.
+
+## Release build comparison
+
+Run `sh AuditTests/rebuild.sh` on Linux with CMake on PATH. Pass any extra toolchain location arguments after the script name. It creates two distinct temporary build trees from the same checkout with testing disabled, prints both Release executable hashes and compares every byte before cleanup. Host, source path and compiler remain fixed.
 
 ## Expected values
+
+* Provider-only block check uses the [FIPS 197 AES-256 example](https://doi.org/10.6028/NIST.FIPS.197) from the original Appendix C.3. ECB is used only to isolate one block for testing.
+* HMAC-SHA-512 uses [RFC 4231 §4.2](https://www.rfc-editor.org/rfc/rfc4231#section-4.2). The public random generator must report ready after the application requests 12 bytes.
 
 * SHA-512 uses the [NIST abc example](https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Standards-and-Guidelines/documents/examples/SHA512.pdf).
 * AES-256-GCM uses the zero key, 96-bit zero IV, one zero block, empty AAD and full tag from [OpenSSL 3.5.0 EVP fixtures](https://github.com/openssl/openssl/blob/openssl-3.5.0/test/recipes/30-test_evp_data/evpciph_aes_common.txt). Fixed IVs are fixtures only.
