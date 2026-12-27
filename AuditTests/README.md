@@ -26,7 +26,7 @@ Debian qt6-base-dev and qt6-base-dev-tools version 6.8.2+dfsg-9+deb13u2 had obse
 ## Expected values
 
 * SHA-512 uses the [NIST abc example](https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Standards-and-Guidelines/documents/examples/SHA512.pdf).
-* AES-256-GCM uses the zero key, 96-bit zero IV, one zero block, empty AAD and full tag from [GCM test case 14](https://www.ietf.org/archive/id/draft-mcgrew-gcm-test-01.txt). Fixed IVs are fixtures only.
+* AES-256-GCM uses the zero key, 96-bit zero IV, one zero block, empty AAD and full tag from [OpenSSL 3.5.0 EVP fixtures](https://github.com/openssl/openssl/blob/openssl-3.5.0/test/recipes/30-test_evp_data/evpciph_aes_common.txt). Fixed IVs are fixtures only.
 * Recompute the application-specific RFC 5869 vector independently of Carbonatite with Python 3.8+.
 
 ```python
