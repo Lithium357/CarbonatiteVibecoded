@@ -1,6 +1,6 @@
 # Reproduce the CB1 assessment
 
-In a fresh checkout of 09a2b0924039e88a2ea4d902cdfd0ec5386a6ae1 use CMake 3.21+, C++20, Qt 6.4+ Widgets and Network, and OpenSSL 3.5+ with ML-KEM and ML-DSA enabled. Allow IPv4 loopback UDP. No STUN server or user data is needed.
+In a fresh checkout of d788919d38e22e862b5782cf1d6ed78ee98e1ae8 use CMake 3.21+, C++20, Qt 6.4+ Widgets and Network, SDL2 development files, and OpenSSL 3.5+ with ML-KEM and ML-DSA enabled. Install FFmpeg 7+ on PATH for sending and the Linux conversion test. Allow IPv4 loopback UDP. No STUN server or user data is needed.
 
 ```sh
 cmake -S . -B build-audit -DBUILD_TESTING=ON
@@ -8,20 +8,18 @@ cmake --build build-audit --config Release
 ctest --test-dir build-audit -C Release --no-tests=error -V
 ```
 
-On Linux also install Qt's offscreen platform plugin for gui_checks. Expect audit_checks, session_limits and session to exit 0. The authentication failure printed in the second session is intentional. A bind error invalidates the run. All tests use fatal checks even in Release.
-
-The initial two-driver run used these manual steps on Debian amd64 with Qt development packages extracted under ./qt and runtime libraries installed. Run from the root in a clean directory.
-
-```sh
-set -eu
-q=$PWD/qt/usr/include/x86_64-linux-gnu/qt6
-qt/usr/lib/qt6/libexec/moc -I$q -I$q/QtCore session.h -o moc.cpp
-g++ -std=c++20 -fPIC -I. -I$q -I$q/QtCore -I$q/QtNetwork -c crypto.cpp session.cpp moc.cpp tests.cpp && g++ crypto.o session.o moc.o tests.o -l:libQt6Network.so.6 -l:libQt6Core.so.6 -lcrypto -o loop
-g++ -std=c++20 -fPIC -I. -I$q -I$q/QtCore -I$q/QtNetwork AuditTests/audit.cpp crypto.o session.o moc.o -l:libQt6Network.so.6 -l:libQt6Core.so.6 -lcrypto -o audit && ./audit
-timeout 20 ./loop
-```
+On Linux also install Qt's offscreen platform plugin for gui_checks. Expect media_checks, audit_checks, session_limits and session to exit 0. The authentication failure printed in the second session is intentional. A bind error invalidates the run. All tests use fatal checks even in Release.
 
 Debian qt6-base-dev and qt6-base-dev-tools version 6.8.2+dfsg-9+deb13u2 had observed SHA-256 digests 63660073c1f113ea2e9370ebf4cb0cbf198195093e4520f958783e20eac163f2 and 7f2b2e72d3f42d08bdc132b53d661ca86723895d797ff9c44c28987e49398f4c respectively. These identify inputs, without attesting provenance.
+
+## Ephemeral media
+
+See [formats, threat model and manual capture procedure](../EphemeralMedia.md). Run the complete suite above. For Linux builds use the Qt offscreen plugin, SDL2, Python 3 and FFmpeg 7+ with fd input, lavfi, PNG, MPEG-4, AAC and PCM. The build conditionally adds viewer_checks when FFmpeg and Python are found. Check the test list with `ctest --test-dir build-audit -N` before reporting results.
+
+* media_checks exercises per-item key derivation, nonce layout, wrong roots, changed headers and ciphertext, reordered chunks, duplicates, truncation, byte limits, malformed formats, one opening, expiry and capture status logic. No real desktop capture is attempted.
+* session tests encrypted audio between two peers alongside the existing file and chat checks. It verifies a decrypted audio chunk and loss of access on session shutdown.
+* gui_checks exercises the actual window handlers, rejection of legacy data, viewer close and session end on Linux. The test uses synthetic in-memory pixels.
+* viewer_checks creates disposable synthetic sender fixtures in a private directory, initializes Qt with no media first, and exercises the converter and player with the offscreen plugin and dummy audio driver. It compares file hashes before and after and watches for creations, modifications and moves into monitored directories using inotify. HOME, XDG directories, working directory and TMPDIR point into that tree. It does not monitor every system directory or establish physical erasure. Do not substitute personal files.
 
 ## Optional NIST ACVP inputs
 
@@ -40,7 +38,7 @@ cmake --build build-audit --config Release
 ctest --test-dir build-audit -C Release --no-tests=error -V
 ```
 
-Expect five tests on Linux including acvp and gui_checks, or four on other platforms. To disable the optional target, reconfigure with -DACVP_DIR=.
+Expect seven tests on Linux with Python 3, FFmpeg, acvp and offscreen Qt, or five on Windows with acvp. To disable the optional target, reconfigure with -DACVP_DIR=.
 
 ML-KEM group 6 cases 96–105 include five modified ciphertexts. Compare all 32 output bytes even for implicit rejection. For ML-DSA, use pure external signatures with empty contexts. Verify sigGen group 5 case 66 and group 17 case 247, then require rejection of sigVer group 5 case 72. The provider also reproduces deterministic signature 66 and ML-KEM encapsulation group 3 case 51, then compares raw public and private keys from both keyGen group 3 case 51 seeds. Only test code supplies fixed inputs. The production wrappers use fresh randomness. Never reuse example keys outside tests.
 
@@ -89,13 +87,13 @@ python3 AuditTests/debian.py build-audit/Carbonatite build-audit/tracker.json Au
 timeout 180 sh AuditTests/retest.sh build-audit build-audit/vectors
 ```
 
-The retest uses temporary files, verifies each pinned package digest, version and name, checks library resolution with the extracted loader and runs the five drivers. Set DEB_CACHE to a directory of package-name.deb files for offline use if the mirrors rotate. The pins were selected from Debian trixie main (Nov 21) and trixie-security main (Dec 27), using sqv with the Debian archive keyring on InRelease and SHA-256 verification of the amd64 indexes. Refresh from signed metadata for new assessments. These are historical test inputs, not a deployment lockfile.
+The retest uses temporary files, verifies each pinned package digest, version and name, checks library resolution with the extracted loader and runs six drivers (excluding the Python conversion harness). Set DEB_CACHE to a directory of package-name.deb files for offline use if the mirrors rotate. The pins were selected from Debian trixie main (Nov 21) and trixie-security main (Dec 27), using sqv with the Debian archive keyring on InRelease and SHA-256 verification of the amd64 indexes. Refresh from signed metadata for new assessments. These are historical test inputs, not a deployment lockfile.
 
 ## Hosted builds and package checks
 
 The [workflow](../.github/workflows/audit.yml) pins actions and the Debian base image by commit or digest. OS and MSYS2 packages still change over time. Record actual versions from the job logs when comparing runs.
 
-On a Windows x64 MSYS2 UCRT64 shell install curl and the mingw-w64-ucrt-x86_64 packages for gcc, cmake, ninja, openssl and qt6-base. Use the five NIST downloads above. Configure with `cmake -S . -B build-audit -G Ninja -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release -DACVP_DIR="$(cygpath -m "$PWD/build-audit/vectors")"` and run the build and CTest commands above. The Linux-only offscreen driver is excluded on Windows.
+On a Windows x64 MSYS2 UCRT64 shell install curl and the mingw-w64-ucrt-x86_64 packages for gcc, cmake, ninja, openssl, SDL2 and qt6-base. Use the five NIST downloads above. Configure with `cmake -S . -B build-audit -G Ninja -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release -DACVP_DIR="$(cygpath -m "$PWD/build-audit/vectors")"` and run the build and CTest commands above. The Linux-only offscreen driver is excluded on Windows.
 
 Run `sh AuditTests/package.sh` from the root with CMake 3.25+ and Ninja. It exercises Release.cmake in a throwaway copy, including the existing Capture.inc.cpp two-peer test. The driver sends synthetic chat and attachment data and captures screenshots of local test sessions. Logs, screenshots and archives stay in the temporary tree, which the script removes on exit. Windows also checks the platform DLL in the zip. The script does not install or publish a release.
 
