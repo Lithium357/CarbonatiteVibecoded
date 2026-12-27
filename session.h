@@ -22,6 +22,7 @@ class Session : public QObject {
     void ended(QString reason);
 
   private:
+    friend struct SessionAudit;
     using Bytes = QByteArray;
     enum State { Discovery, Waiting, Handshake, Confirm, Chat, Closed } state = Discovery;
     QUdpSocket socket;
