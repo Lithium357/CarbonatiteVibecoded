@@ -19,4 +19,7 @@ zip -qj "$work/test.apk" "$work/classes.dex"
 adb install -r out/Carbonatite.apk
 adb install -r "$work/test.apk"
 adb shell am instrument -w org.carbonatite.check/org.carbonatite.chat.DeviceTest | tee "$work/check"
-grep -q CB1_DEVICE_PASS "$work/check"
+if ! grep -q CB1_DEVICE_PASS "$work/check"; then
+    adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp" || true
+    exit 1
+fi
