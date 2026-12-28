@@ -43,12 +43,16 @@ jobs:
           python3 AuditTests/sbom.py AuditTests/linux-libraries.csv | cmp - AuditTests/linux.cdx.json
       - name: Exercise release packaging without publishing
         run: sh AuditTests/package.sh
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - name: Check resolved runtime against Debian advisories
+        run: sh AuditTests/check_debian.sh build
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: linux-runtime
           path: |
             build/libraries.csv
             build/linux.cdx.json
+            build/advisories.txt
           if-no-files-found: error
 
   windows:

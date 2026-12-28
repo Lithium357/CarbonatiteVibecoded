@@ -68,6 +68,8 @@ struct SessionAudit {
         s.state = Session::Chat;
         s.tx.data[0] = 1;
         s.rx.data[0] = 2;
+        s.mediaTx.data[0] = 3;
+        s.mediaRx.data[0] = 4;
         int received = 0;
         QObject::connect(&s, &Session::received, [&](QByteArray data, bool file) {
             REQUIRE(!file && data == "a");
@@ -128,7 +130,7 @@ struct SessionAudit {
         REQUIRE(s.state == Session::Closed && !s.identity && !s.kem);
         REQUIRE(s.pending.isEmpty() && s.outgoing.isEmpty() && !s.timer.isActive());
         for (int i = 0; i < 32; ++i)
-            REQUIRE(!s.tx.data[i] && !s.rx.data[i]);
+            REQUIRE(!s.tx.data[i] && !s.rx.data[i] && !s.mediaTx.data[i] && !s.mediaRx.data[i]);
     }
 };
 

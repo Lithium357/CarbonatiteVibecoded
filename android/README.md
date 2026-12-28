@@ -27,6 +27,6 @@ bash android/build.sh
 
 This checks the pinned Bouncy Castle 1.83 digest, builds and signs android/out/Carbonatite.apk, verifies the signature and prints its SHA-256. Keep android/out/test.p12 private and local. This test keystore is unsuitable for production.
 
-* On a clean Android 15 emulator with adb on PATH, run `bash android/tests/device.sh`. This installs the APK and a separate instrumentation package. It exercises the chat UI with a loopback session, checks the secure window flag, receives text, sends a reply, waits for acknowledgement and checks disconnect cleanup.
+* On a clean Android 15 emulator with adb on PATH, run `bash android/tests/device.sh`. This installs the APK and a separate instrumentation package. It checks packaged app flags, draft and clipboard cleanup, dialog protection and photo disposal on pause. It exercises the chat UI with a loopback session, checks the secure window flag, receives text, sends a reply, waits for acknowledgement and checks disconnect cleanup.
 * On Linux with the Qt and OpenSSL 3.5 development packages and pkg-config, run `cmake -S . -B build && cmake --build build --target protocol`, then `bash android/tests/interop.sh build`. This uses the same Java transport on the JVM with a real Qt peer in both roles, checking STUN parsing, Unicode text and encrypted audio.
 * Neither test exercises carrier NAT traversal. Before wider deployment test real phones, background changes, audio output, display capture behavior and photo selection across supported versions.
