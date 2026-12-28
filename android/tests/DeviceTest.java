@@ -37,6 +37,7 @@ public final class DeviceTest extends Instrumentation implements Session.Events 
     @Override public void onStart() {
         Bundle result=new Bundle();
         try {
+            SecurityChecks.main(new String[0]);
             chat=(Chat)startActivitySync(new Intent(getTargetContext(),Chat.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             Inet4Address ip=(Inet4Address)InetAddress.getByName("127.0.0.1");
             peer=new Session(ip,this);

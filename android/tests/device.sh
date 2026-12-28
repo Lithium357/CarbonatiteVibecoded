@@ -11,9 +11,9 @@ trap 'rm -rf "$work"' EXIT
 "$BT/aapt2" link -I "$platform" --manifest AndroidManifest.xml --java "$work" -o "$work/base.apk" "$work/res.zip"
 java -m jdk.compiler/com.sun.tools.javac.Main -encoding UTF-8 -source 8 -target 8 \
     -bootclasspath "$platform:$BT/core-lambda-stubs.jar" -cp "$bc" -d "$work" \
-    src/org/carbonatite/chat/*.java tests/DeviceTest.java "$work"/org/carbonatite/chat/R.java
+    src/org/carbonatite/chat/*.java tests/{DeviceTest,SecurityChecks}.java "$work"/org/carbonatite/chat/R.java
 java -cp "$BT/lib/d8.jar" com.android.tools.r8.D8 --min-api 28 --lib "$platform" \
-    --classpath "$work" --output "$work" "$work"/org/carbonatite/chat/DeviceTest*.class
+    --classpath "$work" --output "$work" "$work"/org/carbonatite/chat/{DeviceTest,SecurityChecks}*.class
 zip -qj "$work/test.apk" "$work/classes.dex"
 "$BT/apksigner" sign --ks out/test.p12 --ks-pass pass:android "$work/test.apk"
 adb install -r out/Carbonatite.apk

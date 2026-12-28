@@ -18,7 +18,7 @@ jobs:
         run: |
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            ca-certificates cmake curl g++ git libssl-dev libsdl2-dev ffmpeg make ninja-build python3 qt6-base-dev qt6-qpa-plugins
+            ca-certificates cmake curl g++ git default-jdk-headless pkg-config libssl-dev libsdl2-dev ffmpeg make ninja-build python3 qt6-base-dev qt6-qpa-plugins
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
@@ -35,6 +35,9 @@ jobs:
           cmake -S . -B build -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release -DACVP_DIR="$PWD/build/vectors"
           cmake --build build --parallel 2
           ctest --test-dir build --no-tests=error --output-on-failure
+          export BC_JAR=build/bcprov-jdk18on-1.83.jar
+          curl --retry 3 -fsSL https://repo.maven.apache.org/maven2/org/bouncycastle/bcprov-jdk18on/1.83/bcprov-jdk18on-1.83.jar -o "$BC_JAR"
+          bash android/tests/interop.sh build
           python3 AuditTests/debian.py build/Carbonatite > build/libraries.csv
           python3 AuditTests/sbom.py build/libraries.csv > build/linux.cdx.json
           python3 AuditTests/sbom.py AuditTests/linux-libraries.csv | cmp - AuditTests/linux.cdx.json

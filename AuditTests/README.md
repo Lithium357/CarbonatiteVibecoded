@@ -40,7 +40,7 @@ ctest --test-dir build-audit -C Release --no-tests=error -V
 
 Expect seven tests on Linux with Python 3, FFmpeg, acvp and offscreen Qt, or five on Windows with acvp. To disable the optional target, reconfigure with -DACVP_DIR=.
 
-ML-KEM group 6 cases 96–105 include five modified ciphertexts. Compare all 32 output bytes even for implicit rejection. For ML-DSA, use pure external signatures with empty contexts. Verify sigGen group 5 case 66 and group 17 case 247, then require rejection of sigVer group 5 case 72. The provider also reproduces deterministic signature 66 and ML-KEM encapsulation group 3 case 51, then compares raw public and private keys from both keyGen group 3 case 51 seeds. Only test code supplies fixed inputs. The production wrappers use fresh randomness. Never reuse example keys outside tests.
+ML-KEM group 6 cases 96–105 include five modified ciphertexts. Compare all 32 output bytes even for implicit rejection. For ML-DSA, use pure external signatures with empty contexts. Verify sigGen group 5 case 66 and group 17 case 247, then require rejection of sigVer group 5 case 72. The provider also reproduces deterministic signature 66 and ML-KEM encapsulation group 3 cases 51–75, then compares raw public and private keys from both keyGen group 3 sets for cases 51–75. Only test code supplies fixed inputs. The production wrappers use fresh randomness. Never reuse example keys outside tests.
 
 ## Session boundaries
 
