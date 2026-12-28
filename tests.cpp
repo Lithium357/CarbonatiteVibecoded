@@ -2,13 +2,49 @@
 #include <QCoreApplication>
 #include <QDebug>
 #include <QEventLoop>
+#include <QNetworkInterface>
+#include <iostream>
 #define CHECK(x)                                                                                   \
     do {                                                                                           \
         if (!(x))                                                                                  \
             qFatal("Failed: %s", #x);                                                              \
     } while (0)
+// Two independent test processes exchange only CB1 codes through their launcher.
+static int peerProcess(QCoreApplication &app, bool sameDevice) {
+    QHostAddress bind;
+    if (!sameDevice) {
+        for (const auto &ip : QNetworkInterface::allAddresses())
+            if (ip.protocol() == QAbstractSocket::IPv4Protocol && !ip.isLoopback()) {
+                bind = ip;
+                break;
+            }
+        CHECK(!bind.isNull());
+    }
+    Session s;
+    bool sent = false, got = false;
+    auto done = [&] { if (sent && got) app.exit(0); };
+    QObject::connect(&s, &Session::address, [&](QByteArray code) {
+        std::cout << code.constData() << std::endl;
+    });
+    QObject::connect(&s, &Session::connected, [&] { CHECK(s.sendMessage("hello", false)); });
+    QObject::connect(&s, &Session::received, [&](QByteArray data, bool file) {
+        CHECK(!file && data == "hello");
+        got = true;
+        done();
+    });
+    QObject::connect(&s, &Session::delivered, [&] { sent = true; done(); });
+    QObject::connect(&s, &Session::ended, [&](QString) { app.exit(3); });
+    s.start(sameDevice, bind);
+    std::string code;
+    CHECK(std::cin >> code);
+    CHECK(s.pair(QByteArray::fromStdString(code)));
+    QTimer::singleShot(15000, &app, [&] { app.exit(4); });
+    return app.exec();
+}
+
 int main(int argc, char **argv) {
     QCoreApplication app(argc, argv);
+    if (app.arguments().contains("--peer")) return peerProcess(app, app.arguments().contains("--local"));
     auto request = QByteArray::fromHex("000100002112a442000102030405060708090a0b");
     auto response = QByteArray::fromHex(
         "010100142112a442000102030405060708090a0b802200014100000000200008000121135e12a443");

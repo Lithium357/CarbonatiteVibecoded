@@ -2,7 +2,15 @@
     Session other;
     QByteArray remote;
     QObject::connect(&other, &Session::address, [&](QByteArray key){ remote = key; });
-    other.start(true);
+    if (!local) {
+        if (pages->currentIndex() != 2 || !mine->text().isEmpty()) qFatal("Mode chooser missing");
+        if (app.arguments().contains("--test-lan")) {
+            network->click();
+            if (lan.isNull()) qFatal("No usable LAN interface");
+        } else same->click();
+    }
+    if (mine->text().isEmpty()) qFatal("No direct address");
+    other.start(local, lan);
 #ifdef Q_OS_WIN
     const QString platform = "Windows";
 #else
