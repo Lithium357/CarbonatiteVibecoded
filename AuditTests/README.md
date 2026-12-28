@@ -139,3 +139,16 @@ The package test checks the signature, application identity, SDK range, declared
 See [Android setup](../android/README.md). Both `bash android/tests/interop.sh build` and `bash android/tests/device.sh` run SecurityChecks. The former checks the transport against Qt on a JVM. The latter installs the actual APK and separate instrumentation on a disposable emulator, using synthetic clipboard data. Avoid using it on a personal phone. Device checks include a simulated activity pause while viewing a photo, a disconnect while a confirmation dialog is visible and inspection of secure window flags. These checks do not measure whether a particular screen recorder can capture the display.
 
 Run `sh AuditTests/history.sh` in a full Git checkout to check locally reachable refs for common private filenames and textual private-key headers. This deliberately prints counts only. It cannot exclude secrets with other names or encodings, tokens, private data embedded in binaries, inaccessible refs, or files in external storage. A clean result is limited to these two checks.
+
+## Desktop connection paths
+
+On Linux x86-64, configure the normal test build with CMake and build the loopback target. Run these commands from the repository root with a trusted local test executable.
+
+```sh
+timeout 45 python3 AuditTests/pair.py build/loopback
+bash AuditTests/lan.sh build/loopback
+```
+
+The first command starts two different processes. It requires two distinct loopback endpoints and checks that each receives authenticated text and a transport acknowledgement. The second creates a disposable internal Docker bridge and a scratch image with just the peer executable and its runtime libraries. It requires different IPv4 addresses before exchanging keys over local pipes. It publishes no host ports. Run only where Docker is available and permitted.
+
+The disposable packaging smoke driver now opens the production chooser and clicks each local mode in a separate execution. It checks text and ephemeral media exchange with another session on the same machine. The LAN smoke run needs an active IPv4 adapter. The separate Docker test covers distinct network stacks. Neither substitutes for a residential router, Wi-Fi access point or firewall test. Follow [field procedures](field.md) for physical devices and different NATs.

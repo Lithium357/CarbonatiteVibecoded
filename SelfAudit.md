@@ -1,5 +1,13 @@
 # Carbonatite CB1 security self-audit
 
+## Desktop 0.2.0 alpha 1 · Local connection paths
+
+**2026-12-28 UTC · [Candidate 85ae2a2d3601a718842a77e69a8dd6b07bf5b872](https://github.com/Lithium357/CarbonatiteVibecoded/tree/85ae2a2d3601a718842a77e69a8dd6b07bf5b872) · [Release checks](https://github.com/Lithium357/CarbonatiteVibecoded/actions/runs/52219884411)**
+
+**NET-03 · Partial.** Normal startup previously advertised the STUN mapping even for two users behind one router. This can require UDP hairpinning. The observed timeouts alone do not establish a particular router's behavior. The [chooser](https://github.com/Lithium357/CarbonatiteVibecoded/blob/85ae2a2d3601a718842a77e69a8dd6b07bf5b872/main.cpp) now offers separate loopback, on-subnet IPv4 and Internet modes. [Session setup](https://github.com/Lithium357/CarbonatiteVibecoded/blob/85ae2a2d3601a718842a77e69a8dd6b07bf5b872/session.cpp) binds the selected local address for the first two and skips public discovery and STUN keepalives. LAN mode shares the selected IPv4 address with the key recipient. Neither mode changes the need to authenticate both keys.
+
+[Reproduction](AuditTests/README.md#desktop-connection-paths) covered two local processes and two isolated Linux containers on distinct IPv4 addresses exchanging text and acknowledgements. The release jobs passed seven Linux and five Windows tests plus synthetic UI smoke checks for both chooser paths. The Linux job also checked both Qt/Android transport roles. Real wireless isolation, public NAT behavior, endpoint firewalls and a clean consumer Windows 11 installation remain unassessed. Desktop archives are unsigned. The Linux tracker still returned 193 advisory records requiring review.
+
 ## Android 0.1.0 alpha 2 and desktop regression review
 
 **2026-12-28 UTC · First-party assessment · [77318980e92c12aaa717421f37149f6c260e8ac8](https://github.com/Lithium357/CarbonatiteVibecoded/tree/77318980e92c12aaa717421f37149f6c260e8ac8)**
