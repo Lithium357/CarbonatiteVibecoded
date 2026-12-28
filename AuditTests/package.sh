@@ -36,9 +36,9 @@ for archive in dist/*.tar.gz dist/*.zip; do
                     *.dll|*.DLL)
                         case "$name" in
                             qwindows.dll) original=$(find /ucrt64 -iname qwindows.dll -print -quit) ;;
-                            *) original=/ucrt64/bin/"$name" ;;
+                            *) original=$(find /ucrt64/bin -maxdepth 1 -iname "$name" -print -quit) ;;
                         esac
-                        cmp "$original" "$file"
+                        cmake -E compare_files "$original" "$file"
                         owner=$(pacman -Qoq "$original")
                         version=$(pacman -Q "$owner")
                         version=${version#* }

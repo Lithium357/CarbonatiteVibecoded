@@ -21,6 +21,9 @@ jobs:
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
           bash android/build.sh
+          cp android/out/Carbonatite.apk "$RUNNER_TEMP/first.apk"
+          bash android/build.sh
+          cmp "$RUNNER_TEMP/first.apk" android/out/Carbonatite.apk
           python3 AuditTests/android_package.py "$ANDROID_HOME/build-tools/35.0.0" \
             android/out/Carbonatite.apk android/out/bcprov-jdk18on-1.83.jar > android/out/android.cdx.json
           cd android/out
