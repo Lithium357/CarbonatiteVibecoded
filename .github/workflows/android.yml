@@ -25,7 +25,14 @@ jobs:
         run: |
           sudo chown "$USER" /dev/kvm
           timeout 240 sdkmanager emulator 'system-images;android-35;default;x86_64'
-          echo no | timeout 45 avdmanager create avd -n chat -k 'system-images;android-35;default;x86_64'
+          export ANDROID_USER_HOME="$HOME/.android"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | timeout 45 avdmanager create avd -n chat -p "$ANDROID_AVD_HOME/chat.avd" -d pixel_6 -k 'system-images;android-35;default;x86_64'
+          if [[ ! -f "$ANDROID_AVD_HOME/chat.ini" ]]; then
+            printf "avd.ini.encoding=UTF-8\npath=%s/chat.avd\ntarget=android-35\n" "$ANDROID_AVD_HOME" > "$ANDROID_AVD_HOME/chat.ini"
+          fi
+          test -s "$ANDROID_AVD_HOME/chat.avd/config.ini"
           adb start-server
           "$ANDROID_HOME/emulator/emulator" -list-avds
           "$ANDROID_HOME/emulator/emulator" -avd chat -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader > /tmp/emulator.log 2>&1 &
