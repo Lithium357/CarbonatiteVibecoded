@@ -1,7 +1,11 @@
 package org.carbonatite.chat;
 
 import android.app.Instrumentation;
-import android.content.Intent;
+import android.content.*;
+import android.content.pm.ApplicationInfo;
+import android.view.inputmethod.EditorInfo;
+import android.view.View;
+import android.security.NetworkSecurityPolicy;
 import android.os.Bundle;
 import android.view.WindowManager;
 import android.widget.*;
@@ -39,6 +43,18 @@ public final class DeviceTest extends Instrumentation implements Session.Events 
             new Thread(peer).start();
             runOnMainSync(()->chat.launch(ip));
             until(()->chat.key!=null);
+            until(()->chat.hasWindowFocus());
+            ClipboardManager clipboard=chat.getSystemService(ClipboardManager.class);
+            until(()->{
+                int flags=chat.getApplicationInfo().flags;
+                return (flags&(ApplicationInfo.FLAG_ALLOW_BACKUP|ApplicationInfo.FLAG_DEBUGGABLE))==0
+                    && !NetworkSecurityPolicy.getInstance().isCleartextTrafficPermitted()
+                    && chat.root.getImportantForAutofill()==View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+                    && !chat.peer.isSaveEnabled();
+            });
+            runOnMainSync(()->chat.copy.performClick());
+            until(()->clipboard.hasPrimaryClip() && clipboard.getPrimaryClipDescription().getExtras()
+                .getBoolean("android.content.extra.IS_SENSITIVE"));
             String remote=key.get(10,TimeUnit.SECONDS);
             runOnMainSync(()->{
                 peer.pair(chat.key);
@@ -51,11 +67,43 @@ public final class DeviceTest extends Instrumentation implements Session.Events 
                 return "From test peer".contentEquals(((TextView)box.getChildAt(0)).getText()) &&
                     (chat.getWindow().getAttributes().flags&WindowManager.LayoutParams.FLAG_SECURE)!=0;
             });
+            until(()->!clipboard.hasPrimaryClip() && chat.key==null && chat.peer.length()==0
+                && !chat.input.isSaveEnabled()
+                && (chat.input.getImeOptions()&EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING)!=0);
+            runOnMainSync(()->chat.add.performClick());
+            until(()->chat.prompt!=null &&
+                (chat.prompt.getWindow().getAttributes().flags&WindowManager.LayoutParams.FLAG_SECURE)!=0);
+            runOnMainSync(()->chat.prompt.dismiss());
+            until(()->chat.hasWindowFocus());
             runOnMainSync(()->{chat.input.setText("From Android ✓");chat.send.performClick();});
             if(!"From Android ✓".equals(received.get(10,TimeUnit.SECONDS))) throw new Exception("Message mismatch");
             until(()->chat.pending==null && chat.send.isEnabled());
+            byte[] root=Crypto.random(32);
+            Media photo;
+            try(Media.Source source=new Media.Source(Media.IMAGE,10,new byte[1024*768*3],Crypto.EMPTY)) {
+                photo=Media.accept(root,0,source.encode(root,1));
+            } finally { Crypto.wipe(root); }
+            runOnMainSync(()->{chat.offer(photo);chat.unopened.performClick();});
+            until(()->chat.viewer!=null && chat.viewer.isShowing() && chat.viewer.bitmap!=null &&
+                (chat.viewer.getWindow().getAttributes().flags&WindowManager.LayoutParams.FLAG_SECURE)!=0);
+            Viewer opened=chat.viewer;
+            runOnMainSync(()->callActivityOnPause(chat));
+            until(()->chat.viewer==null && opened.bitmap==null && !opened.isShowing());
+            if(photo.begin() || photo.next(1)!=null) throw new Exception("Photo retained");
+            runOnMainSync(()->callActivityOnResume(chat));
+            until(()->chat.hasWindowFocus());
+            EditText draft=chat.input;
+            runOnMainSync(()->{
+                draft.setText("Discard me");
+                clipboard.setPrimaryClip(ClipData.newPlainText("Other","Unrelated"));
+                chat.onBackPressed();
+            });
+            until(()->chat.prompt!=null && chat.prompt.isShowing());
             peer.close();
             until(()->!chat.chatting && chat.feed==null && chat.session==null);
+            until(()->chat.hasWindowFocus() && chat.prompt==null && draft.length()==0
+                && "Unrelated".contentEquals(clipboard.getPrimaryClip().getItemAt(0).getText()));
+            runOnMainSync(clipboard::clearPrimaryClip);
             result.putString("result","CB1_DEVICE_PASS");
             finish(-1,result);
         } catch(Throwable e) {

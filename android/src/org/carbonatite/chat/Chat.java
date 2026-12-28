@@ -21,11 +21,13 @@ public final class Chat extends Activity {
     ScrollView scroll;
     EditText peer,input;
     TextView status,pending,unopened;
+    Media waiting;
     Button connect,copy,start;
     ImageButton send,add;
     Switch local;
     Session session;
-    String key;
+    String key, copied;
+    AlertDialog prompt;
     Viewer viewer;
     int generation,ttl,request;
     boolean chatting;
@@ -69,7 +71,7 @@ public final class Chat extends Activity {
         v.setTextSize(16); v.setTextColor(INK); v.setHintTextColor(DIM);
         v.setHint(hint); v.setBackground(pill(PALE,24));
         v.setPadding(dp(16),dp(12),dp(16),dp(12));
-        v.setMaxLines(5); v.setFilters(new InputFilter[]{new InputFilter.LengthFilter(limit)});
+        v.setSaveEnabled(false); v.setMaxLines(5); v.setFilters(new InputFilter[]{new InputFilter.LengthFilter(limit)});
         v.setImeOptions(EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING|EditorInfo.IME_FLAG_NO_EXTRACT_UI);
         v.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE|
                 InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
@@ -78,6 +80,7 @@ public final class Chat extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+
         if(Build.VERSION.SDK_INT>=33) setRecentsScreenshotEnabled(false);
         root=row(true,0);
         root.setBackgroundColor(Color.WHITE);
@@ -128,6 +131,7 @@ public final class Chat extends Activity {
             extras.putBoolean("android.content.extra.IS_SENSITIVE",true);
             clip.getDescription().setExtras(extras);
             getSystemService(ClipboardManager.class).setPrimaryClip(clip);
+            copied=key;
             copy.setText("Copied · Tap to copy again");
         });
         page.addView(copy);
@@ -186,15 +190,30 @@ public final class Chat extends Activity {
         new Thread(session,"CB1").start();
     }
     void clearKey() {
-        ClipboardManager cm=getSystemService(ClipboardManager.class);
-        if(key!=null && hasWindowFocus()) {
-            ClipDescription d=cm.getPrimaryClipDescription();
-            if(d!=null && "Carbonatite".contentEquals(String.valueOf(d.getLabel()))) {
-                ClipData c=cm.getPrimaryClip();
-                if(c!=null && key.equals(c.getItemAt(0).getText())) cm.clearPrimaryClip();
-            }
-        }
         key=null;
+        clearExpiredCopy();
+    }
+    // Android restricts clipboard reads while another app has focus.
+    void clearExpiredCopy() {
+        if(copied==null || copied.equals(key) || !hasWindowFocus()) return;
+        ClipboardManager cm=getSystemService(ClipboardManager.class);
+        ClipDescription d=cm.getPrimaryClipDescription();
+        if(d!=null && "Carbonatite".contentEquals(String.valueOf(d.getLabel()))) {
+            ClipData c=cm.getPrimaryClip();
+            if(c!=null && c.getItemCount()==1 && copied.equals(c.getItemAt(0).getText()))
+                cm.clearPrimaryClip();
+        }
+        copied=null;
+    }
+    @Override public void onWindowFocusChanged(boolean focus) {
+        super.onWindowFocusChanged(focus);
+        if(focus) clearExpiredCopy();
+    }
+    void showPrompt(AlertDialog.Builder builder) {
+        prompt=builder.create();
+        prompt.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        prompt.setOnDismissListener(d->{if(prompt==d) prompt=null;});
+        prompt.show();
     }
     void chat() {
         clearKey(); chatting=true;
@@ -244,7 +263,15 @@ public final class Chat extends Activity {
         if(mine) pending=stamp;
         LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(WRAP,WRAP);
         p.topMargin=dp(8); p.gravity=mine?Gravity.END:Gravity.START;
-        if(feed.getChildCount()>200) feed.removeViewAt(1);
+        if(feed.getChildCount()>200) {
+            View oldest=feed.getChildAt(1);
+            if(unopened!=null && unopened.getParent()==oldest) {
+                unopened.setOnClickListener(null);
+                waiting.close(); waiting=null;
+                unopened=null;
+            }
+            feed.removeViewAt(1);
+        }
         feed.addView(box,p);
         ScrollView pane=scroll;
         pane.post(()->pane.fullScroll(View.FOCUS_DOWN));
@@ -254,20 +281,20 @@ public final class Chat extends Activity {
         closeViewer();
         if(unopened!=null) {unopened.setText("Expired"); unopened.setOnClickListener(null);}
         TextView item=bubble(m.name()+"  ·  "+m.policy()+"\nTap to open",false);
-        unopened=item;
+        unopened=item; waiting=m;
         item.setOnClickListener(v->{
-            item.setOnClickListener(null); item.setText("Opened"); unopened=null;
+            item.setOnClickListener(null); item.setText("Opened"); unopened=null; waiting=null;
             if(m.begin()) {viewer=new Viewer(this,m); viewer.show();}
         });
     }
     void choose() {
-        new AlertDialog.Builder(this).setTitle("Send a photo").setItems(
+        showPrompt(new AlertDialog.Builder(this).setTitle("Send a photo").setItems(
             new String[]{"View once","10 seconds","30 seconds"},(dialog,i)->{
                 ttl=new int[]{0,10,30}[i];
                 request=generation;
                 startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
                     .addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"),42);
-            }).show();
+            }));
     }
     @Override protected void onActivityResult(int code,int result,Intent data) {
         super.onActivityResult(code,result,data);
@@ -294,6 +321,11 @@ public final class Chat extends Activity {
         generation++;
         if(session!=null) session.close();
         session=null; chatting=false;
+        if(prompt!=null) {prompt.dismiss();prompt=null;}
+        if(input!=null) input.getText().clear();
+        if(peer!=null) peer.getText().clear();
+        if(feed!=null) feed.removeAllViews();
+        if(waiting!=null) {waiting.close(); waiting=null;}
         closeViewer(); clearKey();
         root.removeAllViews();
         feed=null; scroll=null; input=null; pending=null; unopened=null; send=add=null;
@@ -303,10 +335,10 @@ public final class Chat extends Activity {
         else if(!chatting) home("");
         else {
             int token=generation;
-            new AlertDialog.Builder(this).setMessage("End this chat and clear messages?")
+            showPrompt(new AlertDialog.Builder(this).setMessage("End this chat and clear messages?")
                 .setNegativeButton("Cancel",null).setPositiveButton("End chat",(d,i)->{
                     if(token==generation) home("");
-                }).show();
+                }));
         }
     }
     @Override protected void onPause() {closeViewer();super.onPause();}
