@@ -43,6 +43,13 @@ jobs:
           python3 AuditTests/sbom.py AuditTests/linux-libraries.csv | cmp - AuditTests/linux.cdx.json
       - name: Exercise release packaging without publishing
         run: sh AuditTests/package.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: linux-runtime
+          path: |
+            build/libraries.csv
+            build/linux.cdx.json
+          if-no-files-found: error
 
   windows:
     runs-on: windows-2025
@@ -85,3 +92,8 @@ jobs:
           ctest --test-dir build --no-tests=error --output-on-failure
       - name: Exercise release packaging without publishing
         run: sh AuditTests/package.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: windows-runtime
+          path: build/windows.csv
+          if-no-files-found: error
