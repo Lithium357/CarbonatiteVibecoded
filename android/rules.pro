@@ -1,0 +1,3 @@
+-keep class org.carbonatite.chat.** { *; }
+-dontobfuscate
+-dontoptimize
