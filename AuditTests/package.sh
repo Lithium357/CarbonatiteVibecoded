@@ -5,7 +5,7 @@ output=$PWD/build
 mkdir -p "$output"
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
-cp CMakeLists.txt Release.cmake Capture.inc.cpp main.cpp tests.cpp \
+cp Desktop.md CMakeLists.txt Release.cmake Capture.inc.cpp main.cpp tests.cpp \
     crypto.cpp crypto.h session.cpp session.h media.cpp media.h playback.cpp playback.h "$work/"
 cp -R AuditTests "$work/"
 cd "$work"
@@ -53,6 +53,9 @@ for archive in dist/*.tar.gz dist/*.zip; do
         *) platform=Linux ;;
     esac
     test -s "dist/$platform-chat.png"
+    grep -E '/Desktop.md$' contents
+    mkdir -p "$output/desktop"
+    cp "$archive" "$output/desktop/"
     echo "Local smoke and package checks passed for $archive"
     exit 0
 done
