@@ -30,3 +30,14 @@ This checks the pinned Bouncy Castle 1.83 digest, builds and signs android/out/C
 * On a clean Android 15 emulator with adb on PATH, run `bash android/tests/device.sh`. This installs the APK and a separate instrumentation package. It checks packaged app flags, draft and clipboard cleanup, dialog protection and photo disposal on pause. It exercises the chat UI with a loopback session, checks the secure window flag, receives text, sends a reply, waits for acknowledgement and checks disconnect cleanup.
 * On Linux with the Qt and OpenSSL 3.5 development packages and pkg-config, run `cmake -S . -B build && cmake --build build --target protocol`, then `bash android/tests/interop.sh build`. This uses the same Java transport on the JVM with a real Qt peer in both roles, checking STUN parsing, Unicode text and encrypted audio.
 * Neither test exercises carrier NAT traversal. Before wider deployment test real phones, background changes, audio output, display capture behavior and photo selection across supported versions.
+
+## Check a download
+
+Download Carbonatite.apk, android.cdx.json and SHA256SUMS from the same alpha 2 release. On Linux with the Android SDK, run these commands in that directory.
+
+```sh
+sha256sum -c SHA256SUMS
+"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs Carbonatite.apk
+```
+
+This checks the file hashes and Android signature. Compare the reported certificate SHA-256 against an independently trusted fingerprint if available. The test certificate changes between CI jobs. Rebuilding twice in the same checkout with the same local test key checks local repeatability only.

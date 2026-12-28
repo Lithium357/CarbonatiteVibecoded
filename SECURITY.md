@@ -23,3 +23,9 @@ This procedure specifies intended handling. It makes no response-time guarantee 
 5. Restrict publishing to authorized maintainers. Document tested platforms, known issues and fixes in the release notes. Keep security-sensitive changes traceable to a review and update SelfAudit.md. If a release must be withdrawn, notify users of the affected versions and replacement through the same distribution channel.
 
 The audit workflow performs disposable test builds. It has no release publishing or signing step. This procedure does not establish that existing releases were signed or that repository protection settings are enabled.
+
+### Android prereleases
+
+The separate Android workflow tests pull requests with read-only repository access. A push to the named Android release branch can publish a prerelease after the emulator job passes. Only the publish job requests contents write access. The build job signs twice with the same temporary test key and compares the APKs. The publish job checks SHA256SUMS on the downloaded artifact. The test key is never an uploaded artifact. This verifies same-run consistency, with no persistent signer identity across releases.
+
+For stable releases, configure a protected signing service or managed signing environment under maintainer control. Pin and verify the expected certificate fingerprint independently. Keep credentials out of pull request builds, build logs, repository files and uploaded artifacts. Verify an in-place upgrade on a real phone before offering stable updates. Treat the existing test-signed APKs as disposable.
