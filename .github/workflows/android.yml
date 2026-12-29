@@ -16,19 +16,37 @@ jobs:
           persist-credentials: false
       - name: Build and verify APK
         run: |
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
           bash android/build.sh
       - name: Test installed APK on Android 15
         run: |
-          sudo setfacl -m "u:$USER:rw" /dev/kvm
-          sdkmanager emulator 'system-images;android-35;default;x86_64'
-          echo no | avdmanager create avd -n chat -k 'system-images;android-35;default;x86_64'
-          "$ANDROID_HOME/emulator/emulator" -avd chat -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > /tmp/emulator.log 2>&1 &
-          trap 'tail -40 /tmp/emulator.log; adb logcat -b crash -d | tail -80' ERR
-          timeout 240 adb wait-for-device
+          sudo chown "$USER" /dev/kvm
+          timeout 240 sdkmanager emulator 'system-images;android-35;default;x86_64'
+          export ANDROID_USER_HOME="$HOME/.android"
+          export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | timeout 45 avdmanager create avd -n chat -p "$ANDROID_AVD_HOME/chat.avd" -d pixel_6 -k 'system-images;android-35;default;x86_64'
+          if [[ ! -f "$ANDROID_AVD_HOME/chat.ini" ]]; then
+            printf "avd.ini.encoding=UTF-8\npath=%s/chat.avd\ntarget=android-35\n" "$ANDROID_AVD_HOME" > "$ANDROID_AVD_HOME/chat.ini"
+          fi
+          test -s "$ANDROID_AVD_HOME/chat.avd/config.ini"
+          adb start-server
+          "$ANDROID_HOME/emulator/emulator" -list-avds
+          "$ANDROID_HOME/emulator/emulator" -avd chat -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader > /tmp/emulator.log 2>&1 &
+          pid=$!
+          trap 'tail -60 /tmp/emulator.log; timeout 10 adb logcat -b crash -d | tail -80 || true; kill "$pid" || true' EXIT
+          for i in {1..60}; do
+            kill -0 "$pid" || exit 1
+            if timeout 2 adb get-state 2>/dev/null | grep -q device; then break; fi
+            sleep 2
+          done
+          timeout 10 adb wait-for-device
           timeout 240 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'
           adb shell input keyevent 82
-          bash android/tests/device.sh
+          timeout 150 bash android/tests/device.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: Android
@@ -49,6 +67,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum Carbonatite.apk > SHA256SUMS
+          if gh release view android-v0.1.0-alpha.1 --repo "$GITHUB_REPOSITORY"; then
+            echo "Existing release preserved"
+            exit 0
+          fi
           gh release create android-v0.1.0-alpha.1 Carbonatite.apk SHA256SUMS \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
             --title 'Carbonatite for Android 0.1.0 alpha 1' \

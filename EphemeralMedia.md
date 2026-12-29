@@ -36,7 +36,7 @@ The app requests [Windows display affinity](https://learn.microsoft.com/windows/
 
 Qt draws a CPU-backed image into a normal window. [Direct3D content protection](https://learn.microsoft.com/windows/win32/api/d3d11/nf-d3d11-id3d11videodevice-getcontentprotectioncaps) would require capability checks for the adapter and decoder profile, protected resources, and a compatible presentation path end to end. An ordinary QWidget backing store does not provide that path. No protected GPU or custom GPU encryption is claimed. Integrated graphics does not change that limitation.
 
-There is no Android or iOS target in this repository. An Android port should apply [FLAG_SECURE](https://developer.android.com/security/fraud-prevention/activities) before displaying sensitive surfaces and test recent-app thumbnails, screenshots, recording and casting on each supported OS/device. An iOS port should cover content before background snapshots and react to scene capture-state changes. iOS has no general screenshot prevention API. Neither mobile behavior was implemented or tested.
+The [Android client](android/README.md) requests FLAG_SECURE on its activity and viewer, disables recent-app screenshots on Android 13 and newer, and closes open media on pause. The desktop FFmpeg details above apply to Qt. Android uses ImageDecoder for selected outbound photos and renders received RGB and PCM directly. Device-specific screenshots, recording, casting and task previews still need manual verification. There is no iOS target.
 
 ## Residual risks and manual verification
 
