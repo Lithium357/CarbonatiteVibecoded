@@ -1,5 +1,10 @@
 #include "session.h"
 #include <QApplication>
+#ifdef Q_OS_ANDROID
+#include "android/platform.h"
+#include <QCheckBox>
+#include <QScrollArea>
+#endif
 #include <QClipboard>
 #include <QFileDialog>
 #include <QFileInfo>
@@ -25,6 +30,10 @@ int main(int argc, char **argv) {
 #endif
     QApplication app(argc, argv);
     bool local = app.arguments().contains("--local");
+#ifdef Q_OS_ANDROID
+    if (!mobile::secureWindow()) return 1;
+    local = false;
+#endif
     QWidget window;
     window.setWindowTitle("Carbonatite");
     window.resize(640, 530);
@@ -44,6 +53,13 @@ int main(int argc, char **argv) {
     auto root = new QVBoxLayout(&window);
     root->setContentsMargins(28, 24, 28, 24);
     root->setSpacing(14);
+#ifdef Q_OS_ANDROID
+    root->setContentsMargins(10, 10, 10, 10);
+    root->setSpacing(6);
+    auto scroll = new QScrollArea;
+    scroll->setWidgetResizable(true);
+    scroll->setFrameShape(QFrame::NoFrame);
+#endif
     auto title = new QLabel("Carbonatite");
     title->setObjectName("title");
     root->addWidget(title);
@@ -52,7 +68,12 @@ int main(int argc, char **argv) {
     status->setWordWrap(true);
     root->addWidget(status);
     auto pages = new QStackedWidget;
+#ifdef Q_OS_ANDROID
+    scroll->setWidget(pages);
+    root->addWidget(scroll, 1);
+#else
     root->addWidget(pages, 1);
+#endif
     auto page = [&]() {
         auto w = new QWidget;
         pages->addWidget(w);
@@ -68,6 +89,13 @@ int main(int argc, char **argv) {
     hint->setWordWrap(true);
     pairing->addWidget(hint);
     pairing->addSpacing(8);
+#ifdef Q_OS_ANDROID
+    status->setText("Create a key to start");
+    auto wifi = new QCheckBox("Same Wi-Fi only");
+    auto start = new QPushButton("Create my key");
+    pairing->addWidget(wifi);
+    pairing->addWidget(start);
+#endif
     pairing->addWidget(new QLabel("Your address key"));
     auto row = new QHBoxLayout;
     pairing->addLayout(row);
@@ -109,7 +137,14 @@ int main(int argc, char **argv) {
     chat->addLayout(composer);
     auto attach = new QPushButton("Send media");
     composer->addWidget(attach);
+#ifdef Q_OS_ANDROID
+    attach->setText("Photo");
+    peer->setInputMethodHints(Qt::ImhSensitiveData | Qt::ImhNoPredictiveText);
+#endif
     auto input = new QLineEdit;
+#ifdef Q_OS_ANDROID
+    input->setInputMethodHints(Qt::ImhSensitiveData | Qt::ImhNoPredictiveText);
+#endif
     input->setPlaceholderText("Write a message");
     input->setMaxLength(4096);
     composer->addWidget(input);
@@ -171,9 +206,13 @@ int main(int argc, char **argv) {
         }
     });
     QObject::connect(attach, &QPushButton::clicked, [&] {
+#ifdef Q_OS_ANDROID
+        auto path = QFileDialog::getOpenFileName(&window, "Send a photo once", {}, "Images (*.png *.jpg *.jpeg)");
+#else
         auto path = QFileDialog::getOpenFileName(&window,
             "Send once · 32 MiB max · clips up to 18 s · audio up to 3 min", {},
             "Media (*.jpg *.jpeg *.png *.mp4 *.mov *.webm *.mp3 *.wav *.ogg *.flac)");
+#endif
         if (path.isEmpty() || !pages->isVisible()) return;
         busy(true);
         status->setText("Preparing media and removing metadata…");
@@ -232,7 +271,31 @@ int main(int argc, char **argv) {
             session.stop();
     });
     QObject::connect(&app, &QApplication::aboutToQuit, [&] { session.stop(); });
+#ifdef Q_OS_ANDROID
+    QObject::connect(&app, &QApplication::applicationStateChanged, [&](Qt::ApplicationState state) {
+        if (state != Qt::ApplicationActive && viewer.isVisible()) viewer.reset();
+    });
+    QObject::connect(start, &QPushButton::clicked, [&] {
+        QHostAddress lan;
+        if (wifi->isChecked()) {
+            lan = mobile::wifiAddress();
+            if (lan.isNull()) {
+                status->setText("Join a private IPv4 Wi-Fi network first.");
+                return;
+            }
+        }
+        wifi->setEnabled(false);
+        start->hide();
+        status->setText("Creating your key…");
+        session.start(false, lan);
+    });
+    window.showMaximized();
+#ifdef CB1_DEVICE_TEST
+#include "android/tests/device.inc.cpp"
+#endif
+#else
     window.show();
     session.start(local);
+#endif
     return app.exec();
 }

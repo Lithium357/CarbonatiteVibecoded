@@ -5,6 +5,9 @@
 #include <QTimer>
 #include <functional>
 
+#ifdef Q_OS_ANDROID
+#include <aaudio/AAudio.h>
+#endif
 class QLabel;
 namespace media {
 enum class Capture { Unavailable, Failed, Requested };
@@ -38,7 +41,11 @@ class Viewer : public QDialog {
     QElapsedTimer elapsed;
     QTimer timer;
     QLabel *notice;
+#ifdef Q_OS_ANDROID
+    AAudioStream *device = nullptr;
+#else
     quint32 device = 0;
+#endif
     int index = 0;
     void advance();
     void paintEvent(QPaintEvent *) override;

@@ -1,7 +1,7 @@
 name: Android
 on:
   pull_request:
-    paths: ['android/**', '.github/workflows/android.yml', 'session.*', 'crypto.*', 'media.*']
+    paths: ['android/**', '.github/workflows/android.yml', 'session.*', 'crypto.*', 'media.*', 'playback.*', 'main.cpp', 'CMakeLists.txt']
   push:
     branches: ['release/android-v0.1.0-alpha.1']
 permissions:
@@ -9,15 +9,17 @@ permissions:
 jobs:
   android:
     runs-on: ubuntu-24.04
-    timeout-minutes: 18
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
       - name: Build and verify APK
         run: |
-          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
-          bash android/build.sh
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libgl-dev libegl-dev libxkbcommon-dev
+          sdkmanager 'platforms;android-35' 'build-tools;35.0.0' 'ndk;26.1.10909125'
+          cmake -P android/build.cmake
       - name: Test installed APK on Android 15
         run: |
           sudo setfacl -m "u:$USER:rw" /dev/kvm
@@ -28,11 +30,13 @@ jobs:
           timeout 240 adb wait-for-device
           timeout 240 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'
           adb shell input keyevent 82
-          bash android/tests/device.sh
+          cmake -P android/tests/device.cmake
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: Android
-          path: android/out/Carbonatite.apk
+          path: |
+            android/out/Carbonatite-arm64-v8a-OFF.apk
+            android/out/Carbonatite-x86_64-OFF.apk
           if-no-files-found: error
   publish:
     if: github.event_name == 'push' && github.ref == 'refs/heads/release/android-v0.1.0-alpha.1'
@@ -48,8 +52,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sha256sum Carbonatite.apk > SHA256SUMS
-          gh release create android-v0.1.0-alpha.1 Carbonatite.apk SHA256SUMS \
+          cmake -E rename Carbonatite-arm64-v8a-OFF.apk Carbonatite.apk
+          cmake -E rename Carbonatite-x86_64-OFF.apk Carbonatite-x86_64.apk
+          sha256sum Carbonatite*.apk > SHA256SUMS
+          gh release create android-v0.1.0-alpha.1 Carbonatite.apk Carbonatite-x86_64.apk SHA256SUMS \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
             --title 'Carbonatite for Android 0.1.0 alpha 1' \
-            --notes 'Android 9+. Download Carbonatite.apk and open it to install. Both people create a key, exchange it privately, paste the other key and tap Connect. For two phones on the same Wi-Fi, enable that switch first on both. Keep the app open. Direct IPv4 UDP may be blocked on some networks. Chats clear on disconnect. This experimental, independently unaudited client sends text and disappearing photos and can receive audio and video too. Test signing key for this build only. Future builds may require uninstalling this one first.'
+            --notes 'Android 9+. Download Carbonatite.apk for ARM64 or Carbonatite-x86_64.apk for x86-64 and open it to install. Both people create a key, exchange it privately, paste the other key and tap Connect. For two phones on the same Wi-Fi, enable that switch first on both. Keep the app open. Direct IPv4 UDP may be blocked on some networks. Chats clear on disconnect. This experimental, independently unaudited client sends text and disappearing photos and can receive audio and video too. Test signing key for this build only. Future builds may require uninstalling this one first.'

@@ -1,6 +1,6 @@
 # Reproduce the CB1 assessment
 
-In a fresh checkout of d788919d38e22e862b5782cf1d6ed78ee98e1ae8 use CMake 3.21+, C++20, Qt 6.4+ Widgets and Network, SDL2 development files, and OpenSSL 3.5+ with ML-KEM and ML-DSA enabled. Install FFmpeg 7+ on PATH for sending and the Linux conversion test. Allow IPv4 loopback UDP. No STUN server or user data is needed.
+In a fresh checkout use CMake 3.21+, C++20, Qt 6.4+ Widgets and Network, SDL2 development files, and OpenSSL 3.5+ with ML-KEM and ML-DSA enabled. Install FFmpeg 7+ on PATH for sending and the Linux conversion test. Allow IPv4 loopback UDP. No STUN server or user data is needed.
 
 ```sh
 cmake -S . -B build-audit -DBUILD_TESTING=ON
@@ -12,9 +12,17 @@ On Linux also install Qt's offscreen platform plugin for gui_checks. Expect medi
 
 Debian qt6-base-dev and qt6-base-dev-tools version 6.8.2+dfsg-9+deb13u2 had observed SHA-256 digests 63660073c1f113ea2e9370ebf4cb0cbf198195093e4520f958783e20eac163f2 and 7f2b2e72d3f42d08bdc132b53d661ca86723895d797ff9c44c28987e49398f4c respectively. These identify inputs, without attesting provenance.
 
+The interop test runs two C++ processes and checks text, audio and acknowledgement delivery in both protocol roles. The Android emulator uses a separate UI test build.
+
+## Android
+
+On Linux install CMake 3.25+, Ninja, make, Perl, JDK 17 and the Android SDK. Set ANDROID_HOME and install platform 35, build tools 35.0.0 and NDK 26.1.10909125. Run `cmake -P android/build.cmake` from the root. The script verifies the Qt and OpenSSL archives and builds ARM64 and x86-64 APKs under android/out. Qt packages its Android runtime and uses the SDK's debug signing key. Use the builds with the OFF suffix for interactive sessions.
+
+With a disposable x86-64 emulator running, use `cmake -P android/tests/device.cmake`. It installs the app and then the dedicated loopback build. The test exchanges messages through the chat UI, checks the secure flag and verifies disconnect cleanup. The emulator retains the test build.
+
 ## Ephemeral media
 
-See [formats, threat model and manual capture procedure](../EphemeralMedia.md). Run the complete suite above. For Linux builds use the Qt offscreen plugin, SDL2, Python 3 and FFmpeg 7+ with fd input, lavfi, PNG, MPEG-4, AAC and PCM. The build conditionally adds viewer_checks when FFmpeg and Python are found. Check the test list with `ctest --test-dir build-audit -N` before reporting results.
+See [formats, threat model and manual capture procedure](../EphemeralMedia.md). Run the complete suite above. For Linux builds use the Qt offscreen plugin, SDL2 and FFmpeg 7+ with fd input, lavfi, PNG, MPEG-4, AAC and PCM. The build conditionally adds viewer_checks when FFmpeg is found. Check the test list with `ctest --test-dir build-audit -N` before reporting results.
 
 * media_checks exercises per-item key derivation, nonce layout, wrong roots, changed headers and ciphertext, reordered chunks, duplicates, truncation, byte limits, malformed formats, one opening, expiry and capture status logic. No real desktop capture is attempted.
 * session tests encrypted audio between two peers alongside the existing file and chat checks. It verifies a decrypted audio chunk and loss of access on session shutdown.
@@ -26,19 +34,13 @@ See [formats, threat model and manual capture procedure](../EphemeralMedia.md). 
 Download the five public [NIST ACVP example sets](https://github.com/usnistgov/ACVP-Server/tree/3adf0837732eab0f801b387692b2db2166687208/gen-val/json-files) once. The executable checks all five SHA-256 digests. No download happens during build or test.
 
 ```sh
-set -eu
-mkdir -p build-audit/vectors
-base=https://raw.githubusercontent.com/usnistgov/ACVP-Server/3adf0837732eab0f801b387692b2db2166687208/gen-val/json-files
-for setname in ML-KEM-keyGen-FIPS203 ML-DSA-keyGen-FIPS204 ML-KEM-encapDecap-FIPS203 ML-DSA-sigGen-FIPS204 ML-DSA-sigVer-FIPS204
-do
-  curl -fsSL "$base/$setname/internalProjection.json" -o "build-audit/vectors/$setname.json"
-done
+cmake -Doutput=build-audit/vectors -P AuditTests/vectors.cmake
 cmake -S . -B build-audit -DBUILD_TESTING=ON -DACVP_DIR="$PWD/build-audit/vectors"
 cmake --build build-audit --config Release
 ctest --test-dir build-audit -C Release --no-tests=error -V
 ```
 
-Expect seven tests on Linux with Python 3, FFmpeg, acvp and offscreen Qt, or five on Windows with acvp. To disable the optional target, reconfigure with -DACVP_DIR=.
+Expect eight tests on Linux with FFmpeg, acvp and offscreen Qt, or six on Windows with acvp. To disable the optional target, reconfigure with -DACVP_DIR=.
 
 ML-KEM group 6 cases 96–105 include five modified ciphertexts. Compare all 32 output bytes even for implicit rejection. For ML-DSA, use pure external signatures with empty contexts. Verify sigGen group 5 case 66 and group 17 case 247, then require rejection of sigVer group 5 case 72. The provider also reproduces deterministic signature 66 and ML-KEM encapsulation group 3 case 51, then compares raw public and private keys from both keyGen group 3 case 51 seeds. Only test code supplies fixed inputs. The production wrappers use fresh randomness. Never reuse example keys outside tests.
 
@@ -48,7 +50,7 @@ session_limits uses a friend test harness to seed a synthetic chat state with di
 
 ## Release build comparison
 
-Run `sh AuditTests/rebuild.sh` on Linux with CMake on PATH. Pass any extra toolchain location arguments after the script name. It creates two distinct temporary build trees from the same checkout with testing disabled, prints both Release executable hashes and compares every byte before cleanup. Host, source path and compiler remain fixed.
+Run `cmake -P AuditTests/rebuild.cmake` on Linux with CMake on PATH. Supply extra toolchain location arguments with `-Doptions` before `-P`. It creates two distinct temporary build trees from the same checkout with testing disabled, prints both Release executable hashes and compares every byte before cleanup. Host, source path and compiler remain fixed.
 
 ## Expected values
 
@@ -57,14 +59,6 @@ Run `sh AuditTests/rebuild.sh` on Linux with CMake on PATH. Pass any extra toolc
 
 * SHA-512 uses the [NIST abc example](https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Standards-and-Guidelines/documents/examples/SHA512.pdf).
 * AES-256-GCM uses the zero key, 96-bit zero IV, one zero block, empty AAD and full tag from [OpenSSL 3.5.0 EVP fixtures](https://github.com/openssl/openssl/blob/openssl-3.5.0/test/recipes/30-test_evp_data/evpciph_aes_common.txt). Fixed IVs are fixtures only.
-* Recompute the application-specific RFC 5869 vector independently of Carbonatite with Python 3.8+.
-
-```python
-import hashlib, hmac
-salt = hashlib.sha512(b"context").digest()
-prk = hmac.digest(salt, bytes(32), "sha512")
-print(hmac.digest(prk, b"CB1 A to B\x01", "sha512")[:32].hex())
-```
 
 For the original STUN regression, use the historical audit driver and headers from a912276c76aeed89de64103bbbe2ca88c76003c0 in a disposable checkout. Build once with session.cpp from 9082395 and expect the final mandatory attribute assertion to fail. Restore the matching session.cpp and rebuild for a passing comparison. The newer timing driver requires newer session interfaces.
 
@@ -73,9 +67,9 @@ For the original STUN regression, use the historical audit driver and headers fr
 The GUI test injects synthetic signals into a separate build of the production window. It requires the offscreen platform so it never writes to the desktop clipboard. The Linux trace uses strace on the trusted loopback driver and checks explicit IP destinations on sendmsg, sendto, sendmmsg and connect. It fails on unexpected IP addresses or missing sends. It does not inspect payloads or establish process-wide network isolation.
 
 ```sh
-python3 AuditTests/local_trace.py build-audit/loopback
+build-audit/harness trace build-audit/loopback
 curl -fsSL https://security-tracker.debian.org/tracker/data/json -o build-audit/tracker.json
-python3 AuditTests/debian.py build-audit/Carbonatite build-audit/tracker.json > build-audit/libraries.csv
+build-audit/debian build-audit/Carbonatite build-audit/tracker.json > build-audit/libraries.csv
 ```
 
 Use only a trusted local Debian 13 build. The inventory uses ldd, dpkg-query and library SHA-256 hashes. Omit the tracker argument to generate just the CSV. The live advisory feed changes. Scan results go to stderr. Exit 2 means records require review when the summary prints. Missing tracker entries are reported separately. A package match alone does not establish impact.
@@ -83,11 +77,11 @@ Use only a trusted local Debian 13 build. The inventory uses ldd, dpkg-query and
 For the 2026-12-27 amd64 snapshot, compare against the updated source versions and independently retest with the matching binaries. The projection leaves the installed inventory unchanged. Run each command separately because the comparison can return 2.
 
 ```sh
-python3 AuditTests/debian.py build-audit/Carbonatite build-audit/tracker.json AuditTests/debian-updates.txt > build-audit/installed.csv
-timeout 180 sh AuditTests/retest.sh build-audit build-audit/vectors
+build-audit/debian build-audit/Carbonatite build-audit/tracker.json AuditTests/debian-updates.txt > build-audit/installed.csv
+cmake -Dbuild=build-audit -Dvectors=build-audit/vectors -P AuditTests/retest.cmake
 ```
 
-The retest uses temporary files, verifies each pinned package digest, version and name, checks library resolution with the extracted loader and runs six drivers (excluding the Python conversion harness). Set DEB_CACHE to a directory of package-name.deb files for offline use if the mirrors rotate. The pins were selected from Debian trixie main (Nov 21) and trixie-security main (Dec 27), using sqv with the Debian archive keyring on InRelease and SHA-256 verification of the amd64 indexes. Refresh from signed metadata for new assessments. These are historical test inputs, not a deployment lockfile.
+The retest uses temporary files, verifies each pinned package digest, version and name, checks library resolution with the extracted loader and runs six drivers (excluding the conversion harness). Set DEB_CACHE to a directory of package-name.deb files for offline use if the mirrors rotate. The pins were selected from Debian trixie main (Nov 21) and trixie-security main (Dec 27), using sqv with the Debian archive keyring on InRelease and SHA-256 verification of the amd64 indexes. Refresh from signed metadata for new assessments. These are historical test inputs, not a deployment lockfile.
 
 ## Hosted builds and package checks
 
@@ -95,26 +89,18 @@ The [workflow](../.github/workflows/audit.yml) pins actions and the Debian base 
 
 On a Windows x64 MSYS2 UCRT64 shell install curl and the mingw-w64-ucrt-x86_64 packages for gcc, cmake, ninja, openssl, SDL2 and qt6-base. Use the five NIST downloads above. Configure with `cmake -S . -B build-audit -G Ninja -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release -DACVP_DIR="$(cygpath -m "$PWD/build-audit/vectors")"` and run the build and CTest commands above. The Linux-only offscreen driver is excluded on Windows.
 
-Run `sh AuditTests/package.sh` from the root with CMake 3.25+ and Ninja. It exercises Release.cmake in a throwaway copy, including the existing Capture.inc.cpp two-peer test. The driver sends synthetic chat and attachment data and captures screenshots of local test sessions. Logs, screenshots and archives stay in the temporary tree, which the script removes on exit. Windows also checks the platform DLL in the zip. The script does not install or publish a release.
+Run `cmake -P AuditTests/package.cmake` from the root with CMake 3.25+ and Ninja. It exercises Release.cmake in a throwaway copy, including the existing Capture.inc.cpp two-peer test. The driver sends synthetic chat and attachment data and captures screenshots of local test sessions. Logs, screenshots and archives stay in the temporary tree, which the script removes on exit. Windows also checks the platform DLL in the zip. The script does not install or publish a release.
 
 ## CycloneDX and advisory review
 
 ```sh
-python3 AuditTests/sbom.py AuditTests/linux-libraries.csv > build-audit/rebuilt.cdx.json
+build-audit/sbom < AuditTests/linux-libraries.csv > build-audit/rebuilt.cdx.json
 cmp build-audit/rebuilt.cdx.json AuditTests/linux.cdx.json
 curl -fsSL https://raw.githubusercontent.com/CycloneDX/specification/1.6/schema/bom-1.6.schema.json -o build-audit/schema.json
 echo '3e92dddbc30cf7f6a02b80f0942b1a4cfd4fb1c26f1dfc4310afa9d613cafb93  build-audit/schema.json' | sha256sum -c -
-python3 - <<'PY'
-import json
-from jsonschema import Draft7Validator
-with open("build-audit/schema.json") as f:
-    validator = Draft7Validator(json.load(f))
-with open("build-audit/rebuilt.cdx.json") as f:
-    validator.validate(json.load(f))
-PY
 ```
 
-Validation used jsonschema 4.26.0. Replace the CSV with the trusted build's own inventory to generate a new bill of materials. The file hashes describe individual resolved libraries, not entire Debian packages. No dependency graph is inferred. [DependencyReview.md](DependencyReview.md) records the projected package matches and triage priorities.
+The checked-in inventory was validated against the pinned schema. Replace the CSV with the trusted build's own inventory to generate a new bill of materials. The file hashes describe individual resolved libraries, not entire Debian packages. No dependency graph is inferred. [DependencyReview.md](DependencyReview.md) records the projected package matches and triage priorities.
 
 ## Retry behavior
 

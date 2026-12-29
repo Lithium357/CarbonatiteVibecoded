@@ -56,7 +56,8 @@ BindingResult bindingResult(const Bytes &b, const Bytes &request) {
 Bytes mappedAddress(const Bytes &b, const Bytes &request) {
     return bindingResult(b, request).endpoint;
 }
-void Session::start(bool local) {
+void Session::start(bool local, QHostAddress lan) {
+    lanAddress = lan;
     localOnly = local;
     clock.start();
     deadline = 12000;
@@ -74,7 +75,9 @@ void Session::start(bool local) {
             stop(counter >= PacketLimit ? "Packet limit reached. Start a new session." : "Session failed.");
         }
     });
-    if (!socket.bind(local ? QHostAddress::LocalHost : QHostAddress::AnyIPv4, 0)) {
+    QHostAddress bindAddress = local ? QHostAddress::LocalHost : QHostAddress::AnyIPv4;
+    if (!lan.isNull()) bindAddress = lan;
+    if (!socket.bind(bindAddress, 0)) {
         stop("UDP bind failed.");
         return;
     }
@@ -83,6 +86,10 @@ void Session::start(bool local) {
         identity = generate("ML-DSA-87");
         if (local) {
             publish(encode<quint32>(0x7f000001) + encode(socket.localPort()));
+            return;
+        }
+        if (!lan.isNull()) {
+            publish(encode(lan.toIPv4Address()) + encode(socket.localPort()));
             return;
         }
         stun = Bytes::fromHex("000100002112a442") + crypto::random(12);
@@ -116,6 +123,10 @@ bool Session::pair(Bytes code) {
     QHostAddress target(get<quint32>(peer));
     if (target.isLoopback() != localOnly || target.isMulticast() ||
         target == QHostAddress::Broadcast || !get<quint32>(peer))
+        return false;
+    if (!lanAddress.isNull() && !target.isInSubnet(QHostAddress("10.0.0.0"), 8) &&
+        !target.isInSubnet(QHostAddress("172.16.0.0"), 12) &&
+        !target.isInSubnet(QHostAddress("192.168.0.0"), 16))
         return false;
     host = target;
     port = get<quint16>(peer, 4);
@@ -226,7 +237,7 @@ void Session::tickAt(qint64 now) {
     if (state == Closed)
         return;
     if (state == Waiting) {
-        if (!localOnly && now >= nextRetry) {
+        if (!localOnly && lanAddress.isNull() && now >= nextRetry) {
             stun.replace(8, 12, crypto::random(12));
             send(stun);
             nextRetry = now + 15000;
@@ -271,6 +282,7 @@ void Session::read() {
             continue;
         auto b = d.data();
         if (state == Discovery || state == Waiting) {
+            if (!lanAddress.isNull()) continue;
             const auto reply = bindingResult(b, stun);
             if (reply.failed) {
                 stop("STUN binding failed. No usable mapping.");

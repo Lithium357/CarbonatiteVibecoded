@@ -27,7 +27,7 @@ class Session : public QObject {
     Q_OBJECT
   public:
     static constexpr int Limit = 32 * 1024 * 1024 + 13;
-    void start(bool local);
+    void start(bool local, QHostAddress lan = {});
     bool pair(QByteArray code);
     bool sendMessage(QByteArray data, bool file);
     bool sendMedia(const media::Source &source);
@@ -51,6 +51,7 @@ class Session : public QObject {
     QHostAddress host;
     quint16 port = 3478;
     bool localOnly = false, first = false;
+    QHostAddress lanAddress;
     Bytes stun, mine, peer, context, flight, pieces[12];
     crypto::Key identity{nullptr, EVP_PKEY_free}, kem{nullptr, EVP_PKEY_free};
     crypto::Secret tx, rx, mediaTx, mediaRx;
