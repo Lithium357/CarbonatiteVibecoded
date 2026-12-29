@@ -1,5 +1,64 @@
 # Carbonatite CB1 security self-audit
 
+## Desktop 0.2.0 alpha 1 · Local connection paths
+
+**2026-12-28 UTC · [Candidate 85ae2a2d3601a718842a77e69a8dd6b07bf5b872](https://github.com/Lithium357/CarbonatiteVibecoded/tree/85ae2a2d3601a718842a77e69a8dd6b07bf5b872) · [Release checks](https://github.com/Lithium357/CarbonatiteVibecoded/actions/runs/52219884411)**
+
+**NET-03 · Partial.** Normal startup previously advertised the STUN mapping even for two users behind one router. This can require UDP hairpinning. The observed timeouts alone do not establish a particular router's behavior. The [chooser](https://github.com/Lithium357/CarbonatiteVibecoded/blob/85ae2a2d3601a718842a77e69a8dd6b07bf5b872/main.cpp) now offers separate loopback, on-subnet IPv4 and Internet modes. [Session setup](https://github.com/Lithium357/CarbonatiteVibecoded/blob/85ae2a2d3601a718842a77e69a8dd6b07bf5b872/session.cpp) binds the selected local address for the first two and skips public discovery and STUN keepalives. LAN mode shares the selected IPv4 address with the key recipient. Neither mode changes the need to authenticate both keys.
+
+[Reproduction](AuditTests/README.md#desktop-connection-paths) covered two local processes and two isolated Linux containers on distinct IPv4 addresses exchanging text and acknowledgements. The release jobs passed seven Linux and five Windows tests plus synthetic UI smoke checks for both chooser paths. The Linux job also checked both Qt/Android transport roles. Real wireless isolation, public NAT behavior, endpoint firewalls and a clean consumer Windows 11 installation remain unassessed. Desktop archives are unsigned. The Linux tracker still returned 193 advisory records requiring review.
+
+## Android 0.1.0 alpha 2 and desktop regression review
+
+**2026-12-28 UTC · First-party assessment · [77318980e92c12aaa717421f37149f6c260e8ac8](https://github.com/Lithium357/CarbonatiteVibecoded/tree/77318980e92c12aaa717421f37149f6c260e8ac8)**
+
+**Partial coverage.** This report covers the specified builds and controls only. No complete standard, independent review, certification or guaranteed erasure is claimed. The older desktop evidence below keeps its original commit and scope. The release uses a temporary test certificate. A checksum from the same download location cannot establish the publisher's identity.
+
+[Reproduce the checks](AuditTests/README.md#current-release-checks) · [Android test source](https://github.com/Lithium357/CarbonatiteVibecoded/tree/77318980e92c12aaa717421f37149f6c260e8ac8/android/tests) · [Android production source](https://github.com/Lithium357/CarbonatiteVibecoded/tree/77318980e92c12aaa717421f37149f6c260e8ac8/android/src/org/carbonatite/chat)
+
+| Candidate checks | Result | Environment and records |
+|---|---|---|
+| [Linux](https://github.com/Lithium357/CarbonatiteVibecoded/actions/runs/52209477123/job/161449741567) | 7/7 CTest, Java checks and both Qt roles passed | Debian 13, OpenSSL 3.5.10, Qt 6.8.2, SDL 2.32.4, OpenJDK 21. [Runtime inventory and tracker report](https://github.com/Lithium357/CarbonatiteVibecoded/actions/runs/52209477123/artifacts/18016106042) |
+| [Windows](https://github.com/Lithium357/CarbonatiteVibecoded/actions/runs/52209477123/job/161449741890) | 5/5 CTest and staged packaging passed | Windows Server 2025, UCRT64, Qt 6.12.1, OpenSSL 4.1.1. [34 staged files](https://github.com/Lithium357/CarbonatiteVibecoded/actions/runs/52209477123/artifacts/18013904900) |
+| [Android](https://github.com/Lithium357/CarbonatiteVibecoded/actions/runs/52209477124/job/161449741590) | Same-key rebuild, package inspection and installed app checks passed | API 35, Build Tools 35.0.0, BC 1.83. The release job rebuilds and retests using a separate certificate. |
+
+An earlier emulator run timed out waiting for window focus. CI now wakes the disposable emulator and dismisses its lock screen before testing. The assertion still requires focus. An earlier Windows inventory attempt lacked cmp, so CMake now compares the staged DLLs. A transient HTTP 503 also interrupted one earlier download of pinned NIST fixtures. The successful run verified the inputs against the expected hashes.
+
+[Remaining physical and network procedures](AuditTests/field.md) cover device capture, retention, carrier NAT, disconnects and stable upgrades. These are open alongside dependency triage, provider evidence, independent protocol review and release key custody. Formal certification is outside the voluntary baseline.
+
+### Published Android prerelease
+
+The [release workflow](https://github.com/Lithium357/CarbonatiteVibecoded/actions/runs/52209637631) built twice, verified the package, ran the installed-app test, checked both downloaded artifact hashes and published [alpha 2](https://github.com/Lithium357/CarbonatiteVibecoded/releases/tag/android-v0.1.0-alpha.2). These identifiers apply only to this prerelease.
+
+| Item | SHA-256 |
+|---|---|
+| Carbonatite.apk | `48eea9e09fb1463b1a89bd05921340058e4b94f3972199f06e65fcddc4c78068` |
+| Temporary signing certificate | `2fb764018b2b427b2c399d57ba80df0e3ecdaec81be8296b056c2014bc01dbe1` |
+
+### Mobile controls
+
+The following are selected mappings to [OWASP MASVS v2](https://mas.owasp.org/MASVS/). They describe individual checks. No comprehensive MASTG assessment has been conducted. Android 9 is the minimum SDK. Instrumentation ran on a disposable Android 15 x86-64 emulator.
+
+| Tracking ID and reference | Observed result | Limit or remaining action |
+|---|---|---|
+| AND-01 · MASVS-STORAGE-2, PRIVACY-1 | DeviceTest checked disabled backup, no debug flag, autofill exclusion, disabled field state saving, no personalized learning request and sensitive clipboard label. It checked removal of the app copy on pairing and retention of unrelated clipboard text on disconnect. | The app retries expired copy cleanup on focus. Background process death can prevent cleanup. Clipboard history, keyboards and cloud photo providers remain outside the app. Inspect a real device's storage and logs. |
+| AND-02 · MASVS-PLATFORM-3 | Secure flags were present on the chat, attachment dialog and open viewer. A pause callback released the viewer bitmap and closed the synthetic photo. A pending confirmation dialog and typed draft cleared on peer disconnect. | Test recording, mirroring, task previews and actual lifecycle transitions across OS versions. Flags cannot prevent external cameras or a modified recipient. |
+| AND-03 · MASVS-CRYPTO-1, CRYPTO-2 | SecurityChecks ran SHA-512 abc, one independently derived HKDF-SHA-512 case and one AES-256-GCM case. All 44 single-byte modifications of that IV, ciphertext and tag were rejected. The tests rejected wrong media roots, replay, truncation and selected header and payload changes. Closing a session discarded subsequently submitted audio and cleared its source array. | Android uses platform symmetric providers and the Bouncy Castle 1.83 lightweight API. Desktop ACVP results apply to OpenSSL only. Assess provider storage, device entropy and abrupt termination separately. |
+| AND-04 · MASVS-NETWORK-1 | The installed app paired on loopback, received text, sent a reply, observed delivery and reset after disconnect. JVM interoperability exercised Qt in both CB1 roles with Unicode text and encrypted audio. It checked shutdown of the socket and queues and zeroes in four Java session key arrays after worker exit. | No physical phone to Qt connection over carrier NAT was tested. The Android cleartext policy flag does not police raw UDP. STUN and routing metadata remain visible. Peer identity depends on exchanging keys through a trusted channel. |
+| AND-05 · MASVS-CODE-3 | The APK inspection checked the two declared permissions, application ID, SDK range, signer validity, required classes, selected excluded files and the pinned input JAR. The component inventory records the APK digest and BC input before shrinking. | Review current upstream advisories and SDK provenance, use a protected long-lived signing identity for stable updates and verify on another builder. |
+
+### Desktop and supply chain
+
+* **A2 · Partial.** The [ACVP driver](https://github.com/Lithium357/CarbonatiteVibecoded/blob/77318980e92c12aaa717421f37149f6c260e8ac8/AuditTests/acvp.cpp) now covers group 3 cases 51–75 in both keyGen sets and the ML-KEM encapsulation set. That adds 72 input cases to the earlier sample. The ten ML-KEM decapsulation cases and three empty-context ML-DSA signature cases remain. These examples establish selected functional results only.
+* **A3 · Partial.** The [packet limit fixture](https://github.com/Lithium357/CarbonatiteVibecoded/blob/77318980e92c12aaa717421f37149f6c260e8ac8/AuditTests/session_limits.cpp) now checks both media and both traffic key buffers after automatic session shutdown. Neither test harness establishes erasure of provider copies, swap, core dumps or immutable strings.
+* **A5 · Partial.** Linux inventory covers loader-resolved libraries. Windows inventory covers staged package files with MSYS2 DLL ownership and byte comparisons. Neither includes external FFmpeg. CI artifacts expire. Archive the reports with each production release.
+* **DEP-01 · Open.** The [fresh Debian run](https://github.com/Lithium357/CarbonatiteVibecoded/actions/runs/52209034606/job/161448268901) at 3d7c620 compared the installed runtime with tracker SHA-256 `95a370f56296522f47eed31539be8adb4b55ebf0a3274ffeb9d8bf45a59c367a`. No below-fix match was reported. **193 records still required review.** These are package matches. Their impact on Carbonatite is unresolved. The older local runtime failed the new gate on 63 below-fix records using its original snapshot. Do not distribute that runtime.
+
+* **A5-H · Limited history check.** [Git history job](https://github.com/Lithium357/CarbonatiteVibecoded/actions/runs/52209477123/job/161449742047) found zero matching private filenames and zero commits changing a recognized private-key header. The check only covers the fetched refs and named patterns. API tokens, arbitrary filenames, non-text formats and unreachable objects remain outside this evidence.
+* **A5-B · Build repeatability.** Two local builds with OpenJDK 21.0.13, Build Tools 35.0.0, SDK 35, the same working tree and the same test certificate initially had different archive timestamps. After normalizing DEX metadata the APKs matched byte for byte. [Hosted Android rebuild](https://github.com/Lithium357/CarbonatiteVibecoded/actions/runs/52209221107) at 18b7bf8 independently matched within that job using its own temporary key. Separate jobs have different signers.
+
+## Earlier desktop assessment
+
 **2026-12-27 UTC · First-party assessment · d788919d38e22e862b5782cf1d6ed78ee98e1ae8**
 
 Seven Linux and five Windows CTest targets passed in hosted Release builds. **No full standard has been established.** Pass below applies only to the named behavior and inputs. This voluntary assessment provides no independent verification, ISO or Common Criteria certification, or FIPS 140-3 validation.

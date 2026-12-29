@@ -23,7 +23,10 @@ java -m jdk.compiler/com.sun.tools.javac.Main -encoding UTF-8 -source 8 -target 
 zip -q "$bc" --copy 'org/bouncycastle/*.class' --out "$work/bc.jar"
 java -Xmx1800m -cp "$BT/lib/d8.jar" com.android.tools.r8.R8 --release --min-api 28 \
     --lib "$platform" --pg-conf rules.pro --output "$work/dex" "$work/app.jar" "$work/bc.jar"
-zip -qj "$work/base.apk" "$work"/dex/classes*.dex
+# Normalize DEX metadata before signing so identical inputs and keys can reproduce the APK.
+export TZ=UTC
+touch -t 200001010000 "$work"/dex/classes*.dex
+zip -Xqj "$work/base.apk" "$work"/dex/classes*.dex
 "$BT/zipalign" -f 4 "$work/base.apk" "$work/aligned.apk"
 if [[ ! -f out/test.p12 ]]; then
     keytool -genkeypair -keystore out/test.p12 -storepass android -keypass android \

@@ -36,11 +36,11 @@ using Context = std::unique_ptr<EVP_PKEY_CTX, decltype(&EVP_PKEY_CTX_free)>;
 static unsigned char *data(Bytes &b) {
     return reinterpret_cast<unsigned char *>(b.data());
 }
-static void keyGeneration(const QDir &dir, bool kem) {
+static void keyGeneration(const QDir &dir, bool kem, int id) {
     auto t = kem ? fixture(dir, "ML-KEM-keyGen-FIPS203",
-        "1708c2d54d17a53577cd56694c002ef7a6687baaf05d567a077fee770a56d713", 3, 51)
+        "1708c2d54d17a53577cd56694c002ef7a6687baaf05d567a077fee770a56d713", 3, id)
         : fixture(dir, "ML-DSA-keyGen-FIPS204",
-        "d4f2771fcb883f8cb77503b6e10416b0e2d4f7c20f5cd4998fa387a3b8ac9c8c", 3, 51);
+        "d4f2771fcb883f8cb77503b6e10416b0e2d4f7c20f5cd4998fa387a3b8ac9c8c", 3, id);
     auto seed = kem ? field(t, "d") + field(t, "z") : field(t, "seed");
     auto name = kem ? "ML-KEM-1024" : "ML-DSA-87";
     Context ctx(EVP_PKEY_CTX_new_from_name(nullptr, name, nullptr), EVP_PKEY_CTX_free);
@@ -62,9 +62,9 @@ static void keyGeneration(const QDir &dir, bool kem) {
     qInfo() << name << "seed expansion passed";
 }
 
-static void encapsulation(const QDir &dir) {
+static void encapsulation(const QDir &dir, int id) {
     auto t = fixture(dir, "ML-KEM-encapDecap-FIPS203",
-        "42d4cf0816c9998fd43259ffd28773944be096a94dff2140346fa3f6de75f055", 3, 51);
+        "42d4cf0816c9998fd43259ffd28773944be096a94dff2140346fa3f6de75f055", 3, id);
     auto pub = field(t, "ek"), m = field(t, "m");
     Key key(EVP_PKEY_new_raw_public_key_ex(nullptr, "ML-KEM-1024", nullptr,
         data(pub), pub.size()), EVP_PKEY_free);
@@ -106,9 +106,11 @@ int main(int argc, char **argv) {
     if (argc != 2)
         qFatal("Pass the ACVP fixture directory");
     QDir dir(argv[1]);
-    keyGeneration(dir, true);
-    keyGeneration(dir, false);
-    encapsulation(dir);
+    for (int id = 51; id <= 75; ++id) {
+        keyGeneration(dir, true, id);
+        keyGeneration(dir, false, id);
+        encapsulation(dir, id);
+    }
     for (int id = 96; id <= 105; ++id) {
         auto t = fixture(dir, "ML-KEM-encapDecap-FIPS203",
             "42d4cf0816c9998fd43259ffd28773944be096a94dff2140346fa3f6de75f055", 6, id);

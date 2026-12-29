@@ -1,9 +1,9 @@
 name: Android
 on:
   pull_request:
-    paths: ['android/**', '.github/workflows/android.yml', 'session.*', 'crypto.*', 'media.*']
+    paths: ['AuditTests/android_package.py', 'android/**', '.github/workflows/android.yml', 'session.*', 'crypto.*', 'media.*']
   push:
-    branches: ['release/android-v0.1.0-alpha.1']
+    branches: ['release/android-v0.1.0-alpha.2']
 permissions:
   contents: read
 jobs:
@@ -21,6 +21,13 @@ jobs:
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
           bash android/build.sh
+          cp android/out/Carbonatite.apk "$RUNNER_TEMP/first.apk"
+          bash android/build.sh
+          cmp "$RUNNER_TEMP/first.apk" android/out/Carbonatite.apk
+          python3 AuditTests/android_package.py "$ANDROID_HOME/build-tools/35.0.0" \
+            android/out/Carbonatite.apk android/out/bcprov-jdk18on-1.83.jar > android/out/android.cdx.json
+          cd android/out
+          sha256sum Carbonatite.apk android.cdx.json > SHA256SUMS
       - name: Test installed APK on Android 15
         run: |
           sudo chown "$USER" /dev/kvm
@@ -45,15 +52,20 @@ jobs:
           done
           timeout 10 adb wait-for-device
           timeout 240 bash -c 'until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done'
-          adb shell input keyevent 82
+          adb shell input keyevent KEYCODE_WAKEUP
+          adb shell wm dismiss-keyguard
+          adb shell cmd statusbar collapse
           timeout 150 bash android/tests/device.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: Android
-          path: android/out/Carbonatite.apk
+          path: |
+            android/out/Carbonatite.apk
+            android/out/android.cdx.json
+            android/out/SHA256SUMS
           if-no-files-found: error
   publish:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/release/android-v0.1.0-alpha.1'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/release/android-v0.1.0-alpha.2'
     needs: android
     runs-on: ubuntu-24.04
     permissions:
@@ -66,12 +78,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sha256sum Carbonatite.apk > SHA256SUMS
-          if gh release view android-v0.1.0-alpha.1 --repo "$GITHUB_REPOSITORY"; then
+          sha256sum -c SHA256SUMS
+          if gh release view android-v0.1.0-alpha.2 --repo "$GITHUB_REPOSITORY"; then
             echo "Existing release preserved"
             exit 0
           fi
-          gh release create android-v0.1.0-alpha.1 Carbonatite.apk SHA256SUMS \
+          gh release create android-v0.1.0-alpha.2 Carbonatite.apk android.cdx.json SHA256SUMS \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
-            --title 'Carbonatite for Android 0.1.0 alpha 1' \
-            --notes 'Android 9+. Download Carbonatite.apk and open it to install. Both people create a key, exchange it privately, paste the other key and tap Connect. For two phones on the same Wi-Fi, enable that switch first on both. Keep the app open. Direct IPv4 UDP may be blocked on some networks. Chats clear on disconnect. This experimental, independently unaudited client sends text and disappearing photos and can receive audio and video too. Test signing key for this build only. Future builds may require uninstalling this one first.'
+            --title 'Carbonatite for Android 0.1.0 alpha 2' \
+            --notes 'Android 9+. This update protects dialogs, retries clipboard cleanup after focus returns, and clears drafts on disconnect. Uninstall alpha 1 before installing due to the new test certificate. Download Carbonatite.apk and open it to install. Both people create a key, exchange it privately, paste the other key and tap Connect. For two phones on the same Wi-Fi, enable that switch first on both. Keep the app open. Direct IPv4 UDP may be blocked on some networks. Chats clear on disconnect. This experimental, independently unaudited client sends text and disappearing photos and can receive audio and video too. Test signing key for this build only. Future builds may require uninstalling this one first.'

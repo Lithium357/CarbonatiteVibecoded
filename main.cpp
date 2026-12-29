@@ -9,6 +9,7 @@
 #include <QPushButton>
 #include "playback.h"
 #include <QComboBox>
+#include <QNetworkInterface>
 #ifdef Q_OS_LINUX
 #include <sys/resource.h>
 #endif
@@ -16,6 +17,8 @@
 #include <QVBoxLayout>
 
 // Run two copies with --local to pair on one machine, without DNS or STUN.
+static int chatWindow(QApplication &app, bool useArgs);
+
 int main(int argc, char **argv) {
 #ifdef Q_OS_LINUX
     // Only lower this process's core limit. Piped crash handlers may ignore it.
@@ -24,7 +27,14 @@ int main(int argc, char **argv) {
         qWarning("Could not disable core files");
 #endif
     QApplication app(argc, argv);
-    bool local = app.arguments().contains("--local");
+    int result = chatWindow(app, true);
+    while (result == 42) result = chatWindow(app, false);
+    return result;
+}
+
+static int chatWindow(QApplication &app, bool useArgs) {
+    bool local = useArgs && app.arguments().contains("--local");
+    QHostAddress lan;
     QWidget window;
     window.setWindowTitle("Carbonatite");
     window.resize(640, 530);
@@ -47,7 +57,7 @@ int main(int argc, char **argv) {
     auto title = new QLabel("Carbonatite");
     title->setObjectName("title");
     root->addWidget(title);
-    auto status = new QLabel(local ? "Local test" : "Discovering your public address…");
+    auto status = new QLabel("Where is the other person?");
     status->setObjectName("status");
     status->setWordWrap(true);
     root->addWidget(status);
@@ -116,7 +126,40 @@ int main(int argc, char **argv) {
     auto send = new QPushButton("Send");
     send->setObjectName("primary");
     composer->addWidget(send);
-    auto leave = new QPushButton("End session");
+    auto modes = page();
+    auto intro = new QLabel("Choose the same option on both devices. Then exchange fresh keys privately and click Connect on both sides.");
+    intro->setWordWrap(true);
+    modes->addWidget(intro);
+    auto same = new QPushButton("This computer  ·  Two windows");
+    auto network = new QPushButton("Same Wi-Fi / LAN");
+    network->setObjectName("primary");
+    auto adapter = new QComboBox;
+    for (const auto &iface : QNetworkInterface::allInterfaces()) {
+        if (!(iface.flags() & QNetworkInterface::IsUp) || iface.flags() & QNetworkInterface::IsLoopBack)
+            continue;
+        for (const auto &entry : iface.addressEntries()) {
+            auto ip = entry.ip();
+            if (ip.protocol() != QAbstractSocket::IPv4Protocol || ip.isLoopback() ||
+                ip.isNull() || entry.prefixLength() <= 0) continue;
+            int pos = iface.type() == QNetworkInterface::Wifi ? 0 : adapter->count();
+            adapter->insertItem(pos, iface.humanReadableName() + "  ·  " + ip.toString(), ip.toString());
+        }
+    }
+    adapter->setCurrentIndex(0);
+    network->setEnabled(adapter->count() > 0);
+    if (!adapter->count()) adapter->addItem("No active IPv4 adapter");
+    auto internet = new QPushButton("Internet  ·  Different networks");
+    modes->addWidget(same);
+    modes->addWidget(adapter);
+    modes->addWidget(network);
+    modes->addSpacing(8);
+    modes->addWidget(internet);
+    auto note = new QLabel("Only Internet mode contacts Cloudflare to find your public address. For LAN, choose the adapter connected to your shared network.");
+    note->setWordWrap(true);
+    modes->addWidget(note);
+    modes->addStretch();
+    pages->setCurrentIndex(2);
+    auto leave = new QPushButton("Close");
     root->addWidget(leave);
     Session session;
     media::Viewer viewer(&window, session.latestMedia());
@@ -138,8 +181,9 @@ int main(int argc, char **argv) {
         copy->setText("Copy");
         copy->setEnabled(true);
         pair->setEnabled(true);
-        status->setText(local ? "Local test  /  Pair two copies on this device"
-                              : "Ready to pair  /  Direct UDP");
+        status->setText(local ? "This computer  /  Pair two windows"
+                              : lan.isNull() ? QString("Internet  /  Direct UDP")
+                                             : "Same Wi-Fi / LAN  /  " + lan.toString());
     });
     QObject::connect(copy, &QPushButton::clicked, [&] {
         app.clipboard()->setText(mine->text());
@@ -149,7 +193,8 @@ int main(int argc, char **argv) {
     QObject::connect(pair, &QPushButton::clicked, [&] {
         status->setText("Connecting and authenticating…");
         if (!session.pair(peer->text().trimmed().toLatin1())) {
-            status->setText("Check the peer key and connection mode.");
+            status->setText(lan.isNull() ? "Paste the other window’s fresh key. Choose the same mode on both sides."
+                                        : "Use a fresh LAN key on the same IPv4 subnet. Check both adapter selections.");
             return;
         }
         pair->setEnabled(false);
@@ -157,6 +202,7 @@ int main(int argc, char **argv) {
     });
     QObject::connect(&session, &Session::connected, [&] {
         clearCodes();
+        leave->setText("End session");
         pages->setCurrentIndex(1);
         busy(false);
         input->setFocus();
@@ -223,16 +269,28 @@ int main(int argc, char **argv) {
         input->clear();
         pages->hide();
         status->setText(reason);
-        leave->setText("Close");
+        leave->setText("Start again");
     });
     QObject::connect(leave, &QPushButton::clicked, [&] {
-        if (pages->isHidden())
-            window.close();
-        else
-            session.stop();
+        if (pages->currentIndex() == 2 && !pages->isHidden()) window.close();
+        else if (pages->isHidden() || pages->currentIndex() == 0) app.exit(42);
+        else session.stop();
     });
-    QObject::connect(&app, &QApplication::aboutToQuit, [&] { session.stop(); });
+    QObject::connect(&app, &QApplication::aboutToQuit, &window, [&] { session.stop(); });
+    auto begin = [&] {
+        pages->setCurrentIndex(0);
+        leave->setText("Change connection mode");
+        status->setText(local || !lan.isNull() ? "Creating key…" : "Discovering your public address…");
+        session.start(local, lan);
+    };
+    QObject::connect(same, &QPushButton::clicked, [&] { local = true; begin(); });
+    QObject::connect(network, &QPushButton::clicked, [&] {
+        lan = QHostAddress(adapter->currentData().toString());
+        if (!lan.isNull()) begin();
+    });
+    QObject::connect(internet, &QPushButton::clicked, begin);
     window.show();
-    session.start(local);
+    if (local) begin();
+    else if (useArgs && app.arguments().contains("--internet")) internet->click();
     return app.exec();
 }

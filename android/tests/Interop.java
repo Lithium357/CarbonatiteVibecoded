@@ -41,10 +41,29 @@ public final class Interop implements Session.Events {
     }
     public void notice(String message) {done.completeExceptionally(new Exception(message));}
     public void ended(String reason) {notice(reason);}
+    // Inspect only this test's disposable loopback session after the owner thread exits.
+    Object field(String name) throws Exception {
+        java.lang.reflect.Field value=Session.class.getDeclaredField(name);
+        value.setAccessible(true);
+        return value.get(session);
+    }
+    void checkClosed() throws Exception {
+        require(field("identity")==null && field("kem")==null);
+        require(((DatagramSocket)field("socket")).isClosed());
+        require(((Map<?,?>)field("pending")).isEmpty() && ((Map<?,?>)field("reorder")).isEmpty());
+        for(String name:new String[]{"tx","rx","mediaTx","mediaRx"}) {
+            byte[] value=(byte[])field(name);
+            if(delivered>0 || value!=null) require(Arrays.equals(value,new byte[32]));
+        }
+    }
     public static void main(String[] args) throws Exception {
         byte[] request=hex("000100002112a442000102030405060708090a0b");
         byte[] reply=hex("010100142112a442000102030405060708090a0b802200014100000000200008000121135e12a443");
         require(Arrays.equals(Session.mapped(reply,request),hex("7f0000010001")));
+        for(int i=0;i<reply.length;i++) require(Session.mapped(Arrays.copyOf(reply,i),request)==null);
+        byte[] unsupported=reply.clone();
+        unsupported[20]=0;
+        SecurityChecks.reject(()->Session.mapped(unsupported,request));
         reply[8]^=1;
         require(Session.mapped(reply,request)==null);
         boolean[] roles=new boolean[2];
@@ -71,6 +90,8 @@ public final class Interop implements Session.Events {
                 test.session.close();
                 worker.join(2000);
                 peer.destroyForcibly();
+                require(!worker.isAlive());
+                test.checkClosed();
             }
         }
         require(roles[0] && roles[1]);

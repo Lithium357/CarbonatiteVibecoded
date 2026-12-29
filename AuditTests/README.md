@@ -40,7 +40,7 @@ ctest --test-dir build-audit -C Release --no-tests=error -V
 
 Expect seven tests on Linux with Python 3, FFmpeg, acvp and offscreen Qt, or five on Windows with acvp. To disable the optional target, reconfigure with -DACVP_DIR=.
 
-ML-KEM group 6 cases 96–105 include five modified ciphertexts. Compare all 32 output bytes even for implicit rejection. For ML-DSA, use pure external signatures with empty contexts. Verify sigGen group 5 case 66 and group 17 case 247, then require rejection of sigVer group 5 case 72. The provider also reproduces deterministic signature 66 and ML-KEM encapsulation group 3 case 51, then compares raw public and private keys from both keyGen group 3 case 51 seeds. Only test code supplies fixed inputs. The production wrappers use fresh randomness. Never reuse example keys outside tests.
+ML-KEM group 6 cases 96–105 include five modified ciphertexts. Compare all 32 output bytes even for implicit rejection. For ML-DSA, use pure external signatures with empty contexts. Verify sigGen group 5 case 66 and group 17 case 247, then require rejection of sigVer group 5 case 72. The provider also reproduces deterministic signature 66 and ML-KEM encapsulation group 3 cases 51–75, then compares raw public and private keys from both keyGen group 3 sets for cases 51–75. Only test code supplies fixed inputs. The production wrappers use fresh randomness. Never reuse example keys outside tests.
 
 ## Session boundaries
 
@@ -121,3 +121,34 @@ Validation used jsonschema 4.26.0. Replace the CSV with the trusted build's own 
 The audit_checks timer cases are deterministic and require no network or sleeps. Run them with the application crypto checks using `ctest --test-dir build-audit -R '^audit_checks$' -V`. The synthetic STUN clock starts at the first request. Nominal send times in milliseconds are 0, 500, 1500, 3500, 7500, 15500 and 31500. The timeout is 39500. The local socket test in session_limits also checks the transmitted request bytes.
 
 For the transfer scheduler, a 600 ms first RTT produces an 1800 ms retransmission timeout. Forced loss cuts the send window to one and doubles the timeout. A retransmitted frame's ACK must not supply an RTT sample. A clean 1000 ms sample then updates the smoothed RTT to 650 ms and the timeout to 1950 ms. The socket suite separately checks cached ciphertext, duplicate ACKs and the initial four-frame limit.
+
+## Current release checks
+
+After building the trusted Debian executable, run `sh AuditTests/check_debian.sh build`. Supply a second argument to use a saved Debian tracker JSON. This wrapper fails on scanner errors and packages below known fixes. Open and undetermined advisories still require human review even if the wrapper exits successfully. See build/advisories.txt, including the tracker digest and missing source records. CI retains the report with its Linux library list and CycloneDX inventory.
+
+The Windows packaging check records staged files in build/windows.csv with SHA-256 and package version. It compares staged DLLs to installed MSYS2 originals before recording ownership. This excludes operating system DLLs and external FFmpeg. The packaged staging directories are disposable. A local Windows run requires the UCRT64 environment in the audit workflow.
+
+After `bash android/build.sh`, inspect the signed package from the repository root with
+
+```sh
+python3 AuditTests/android_package.py "$ANDROID_HOME/build-tools/35.0.0" android/out/Carbonatite.apk android/out/bcprov-jdk18on-1.83.jar > android/out/android.cdx.json
+```
+
+The package test checks the signature, application identity, SDK range, declared permissions, expected DEX classes, test exclusions, license and dependency input digest. It emits the signed APK hash and pre-shrink Bouncy Castle JAR hash. Android system providers, build tools and emulator components are outside that inventory.
+
+See [Android setup](../android/README.md). Both `bash android/tests/interop.sh build` and `bash android/tests/device.sh` run SecurityChecks. The former checks the transport against Qt on a JVM. The latter installs the actual APK and separate instrumentation on a disposable emulator, using synthetic clipboard data. Avoid using it on a personal phone. Device checks include a simulated activity pause while viewing a photo, a disconnect while a confirmation dialog is visible and inspection of secure window flags. These checks do not measure whether a particular screen recorder can capture the display.
+
+Run `sh AuditTests/history.sh` in a full Git checkout to check locally reachable refs for common private filenames and textual private-key headers. This deliberately prints counts only. It cannot exclude secrets with other names or encodings, tokens, private data embedded in binaries, inaccessible refs, or files in external storage. A clean result is limited to these two checks.
+
+## Desktop connection paths
+
+On Linux x86-64, configure the normal test build with CMake and build the loopback target. Run these commands from the repository root with a trusted local test executable.
+
+```sh
+timeout 45 python3 AuditTests/pair.py build/loopback
+bash AuditTests/lan.sh build/loopback
+```
+
+The first command starts two different processes. It requires two distinct loopback endpoints and checks that each receives authenticated text and a transport acknowledgement. The second creates a disposable internal Docker bridge and a scratch image with just the peer executable and its runtime libraries. It requires different IPv4 addresses before exchanging keys over local pipes. It publishes no host ports. Run only where Docker is available and permitted.
+
+The disposable packaging smoke driver now opens the production chooser and clicks each local mode in a separate execution. It checks text and ephemeral media exchange with another session on the same machine. The LAN smoke run needs an active IPv4 adapter. The separate Docker test covers distinct network stacks. Neither substitutes for a residential router, Wi-Fi access point or firewall test. Follow [field procedures](field.md) for physical devices and different NATs.
