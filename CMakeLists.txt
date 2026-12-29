@@ -33,7 +33,8 @@ if(ANDROID)
     QT_ANDROID_PACKAGE_SOURCE_DIR "${package_dir}"
     QT_ANDROID_PACKAGE_NAME org.carbonatite.chat
     QT_ANDROID_MIN_SDK_VERSION 28
-    QT_ANDROID_TARGET_SDK_VERSION 35)
+    QT_ANDROID_TARGET_SDK_VERSION 35
+    QT_ANDROID_SDK_BUILD_TOOLS_REVISION 35.0.0)
   option(CB1_DEVICE_TEST "Build the Android loopback UI test instead of the interactive app" OFF)
   if(CB1_DEVICE_TEST)
     target_compile_definitions(Carbonatite PRIVATE CB1_DEVICE_TEST)
