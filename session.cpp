@@ -1,6 +1,7 @@
 #include "session.h"
 #include <QHostInfo>
 #include <QNetworkDatagram>
+#include <QNetworkInterface>
 #include <QtEndian>
 #include <stdexcept>
 using namespace crypto;
@@ -56,7 +57,22 @@ BindingResult bindingResult(const Bytes &b, const Bytes &request) {
 Bytes mappedAddress(const Bytes &b, const Bytes &request) {
     return bindingResult(b, request).endpoint;
 }
-void Session::start(bool local) {
+void Session::start(bool local, QHostAddress lan) {
+    if (clock.isValid() || state == Closed)
+        return;
+    if (!lan.isNull()) {
+        for (const auto &iface : QNetworkInterface::allInterfaces()) {
+            if (!(iface.flags() & QNetworkInterface::IsUp)) continue;
+            for (const auto &entry : iface.addressEntries())
+                if (entry.ip() == lan && entry.prefixLength() > 0)
+                    lanPrefix = entry.prefixLength();
+        }
+        if (local || lanPrefix < 1 || lan.isLoopback() || lan.protocol() != QAbstractSocket::IPv4Protocol) {
+            stop("Network address unavailable. Choose a connected Wi-Fi or Ethernet adapter.");
+            return;
+        }
+        lanAddress = lan;
+    }
     localOnly = local;
     clock.start();
     deadline = 12000;
@@ -74,15 +90,17 @@ void Session::start(bool local) {
             stop(counter >= PacketLimit ? "Packet limit reached. Start a new session." : "Session failed.");
         }
     });
-    if (!socket.bind(local ? QHostAddress::LocalHost : QHostAddress::AnyIPv4, 0)) {
+    const QHostAddress bindTo = lan.isNull()
+        ? QHostAddress(local ? QHostAddress::LocalHost : QHostAddress::AnyIPv4) : lan;
+    if (!socket.bind(bindTo, 0)) {
         stop("UDP bind failed.");
         return;
     }
     timer.start(15);
     try {
         identity = generate("ML-DSA-87");
-        if (local) {
-            publish(encode<quint32>(0x7f000001) + encode(socket.localPort()));
+        if (local || !lanAddress.isNull()) {
+            publish(encode<quint32>(socket.localAddress().toIPv4Address()) + encode(socket.localPort()));
             return;
         }
         stun = Bytes::fromHex("000100002112a442") + crypto::random(12);
@@ -116,6 +134,8 @@ bool Session::pair(Bytes code) {
     QHostAddress target(get<quint32>(peer));
     if (target.isLoopback() != localOnly || target.isMulticast() ||
         target == QHostAddress::Broadcast || !get<quint32>(peer))
+        return false;
+    if (!lanAddress.isNull() && !target.isInSubnet(lanAddress, lanPrefix))
         return false;
     host = target;
     port = get<quint16>(peer, 4);
@@ -226,7 +246,7 @@ void Session::tickAt(qint64 now) {
     if (state == Closed)
         return;
     if (state == Waiting) {
-        if (!localOnly && now >= nextRetry) {
+        if (!localOnly && lanAddress.isNull() && now >= nextRetry) {
             stun.replace(8, 12, crypto::random(12));
             send(stun);
             nextRetry = now + 15000;
@@ -241,7 +261,9 @@ void Session::tickAt(qint64 now) {
         return;
     }
     if (now >= deadline) {
-        stop("Direct connection timed out.");
+        stop(localOnly ? "Timed out. Choose This computer in both windows and click Connect in both."
+             : !lanAddress.isNull() ? "LAN timed out. Check both adapters, connect on both devices and check private-network firewall permissions or Wi-Fi client isolation."
+             : "Internet pairing timed out. On one network choose Same Wi-Fi / LAN. On one PC choose This computer. Some routers block direct UDP.");
         return;
     }
     if ((state == Handshake || state == Confirm) && now >= nextRetry) {

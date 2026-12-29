@@ -2,7 +2,7 @@ name: CB1 local security checks
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, 'release/desktop-v0.2.0-alpha.1']
   workflow_dispatch:
 
 permissions:
@@ -37,7 +37,9 @@ jobs:
           base=https://raw.githubusercontent.com/usnistgov/ACVP-Server/3adf0837732eab0f801b387692b2db2166687208/gen-val/json-files
           for name in ML-KEM-keyGen-FIPS203 ML-DSA-keyGen-FIPS204 ML-KEM-encapDecap-FIPS203 ML-DSA-sigGen-FIPS204 ML-DSA-sigVer-FIPS204
           do
-            curl --retry 3 -fsSL "$base/$name/internalProjection.json" -o "build/vectors/$name.json"
+            curl --retry 3 -fsSL "$base/$name/internalProjection.json" -o "build/vectors/$name.json" ||
+              curl --retry 3 -fsSL -H 'Accept: application/vnd.github.raw+json' \
+                "https://api.github.com/repos/usnistgov/ACVP-Server/contents/gen-val/json-files/$name/internalProjection.json?ref=3adf0837732eab0f801b387692b2db2166687208" -o "build/vectors/$name.json"
           done
       - name: Build and test with loopback and offscreen Qt
         run: |
@@ -46,12 +48,18 @@ jobs:
           ctest --test-dir build --no-tests=error --output-on-failure
           export BC_JAR=build/bcprov-jdk18on-1.83.jar
           curl --retry 3 -fsSL https://repo.maven.apache.org/maven2/org/bouncycastle/bcprov-jdk18on/1.83/bcprov-jdk18on-1.83.jar -o "$BC_JAR"
+          timeout 45 python3 AuditTests/pair.py build/loopback
           bash android/tests/interop.sh build
           python3 AuditTests/debian.py build/Carbonatite > build/libraries.csv
           python3 AuditTests/sbom.py build/libraries.csv > build/linux.cdx.json
           python3 AuditTests/sbom.py AuditTests/linux-libraries.csv | cmp - AuditTests/linux.cdx.json
-      - name: Exercise release packaging without publishing
+      - name: Smoke test and stage desktop package
         run: sh AuditTests/package.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: desktop-linux
+          path: build/desktop/*.tar.gz
+          if-no-files-found: error
       - name: Check resolved runtime against Debian advisories
         run: sh AuditTests/check_debian.sh build
       - if: always()
@@ -94,7 +102,9 @@ jobs:
           base=https://raw.githubusercontent.com/usnistgov/ACVP-Server/3adf0837732eab0f801b387692b2db2166687208/gen-val/json-files
           for name in ML-KEM-keyGen-FIPS203 ML-DSA-keyGen-FIPS204 ML-KEM-encapDecap-FIPS203 ML-DSA-sigGen-FIPS204 ML-DSA-sigVer-FIPS204
           do
-            curl --retry 3 -fsSL "$base/$name/internalProjection.json" -o "build/vectors/$name.json"
+            curl --retry 3 -fsSL "$base/$name/internalProjection.json" -o "build/vectors/$name.json" ||
+              curl --retry 3 -fsSL -H 'Accept: application/vnd.github.raw+json' \
+                "https://api.github.com/repos/usnistgov/ACVP-Server/contents/gen-val/json-files/$name/internalProjection.json?ref=3adf0837732eab0f801b387692b2db2166687208" -o "build/vectors/$name.json"
           done
       - name: Windows x64 Release and loopback tests
         run: |
@@ -103,10 +113,40 @@ jobs:
           cmake -S . -B build -G Ninja -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release -DACVP_DIR="$(cygpath -m "$PWD/build/vectors")"
           cmake --build build --parallel 2
           ctest --test-dir build --no-tests=error --output-on-failure
-      - name: Exercise release packaging without publishing
+      - name: Smoke test and stage desktop package
         run: sh AuditTests/package.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: desktop-windows
+          path: build/desktop/*.zip
+          if-no-files-found: error
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: windows-runtime
           path: build/windows.csv
           if-no-files-found: error
+
+  publish-desktop:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/release/desktop-v0.2.0-alpha.1'
+    needs: [history, linux, windows]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          merge-multiple: true
+      - name: Publish tested desktop packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          files=(Carbonatite-Windows11-x64.zip Carbonatite-Linux-x64.tar.gz windows.csv linux.cdx.json advisories.txt)
+          sha256sum "${files[@]}" > SHA256SUMS
+          if gh release view desktop-v0.2.0-alpha.1 --repo "$GITHUB_REPOSITORY"; then
+            echo "Release already exists"
+            exit 0
+          fi
+          gh release create desktop-v0.2.0-alpha.1 "${files[@]}" SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title 'Carbonatite desktop 0.2.0 alpha 1 · Windows and Linux' \
+            --notes 'Windows x64: extract the entire ZIP and launch Carbonatite.exe. Linux x64: Debian 13, Qt 6 Widgets and Network, SDL2 and OpenSSL 3.5 required. Select This computer in both windows on one PC or Same Wi-Fi / LAN on both machines and choose the connected adapter. Exchange fresh keys and click Connect on both sides. See Desktop.md in each archive. Unsigned experimental binaries. Package advisory matches remain under review.'
