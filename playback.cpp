@@ -7,8 +7,12 @@
 #include <QPushButton>
 #include <QStandardPaths>
 #include <QVBoxLayout>
+#ifdef Q_OS_ANDROID
+#include "android/platform.h"
+#else
 #define SDL_MAIN_HANDLED
 #include <SDL.h>
+#endif
 #ifdef Q_OS_LINUX
 #include <sys/prctl.h>
 #include <sys/resource.h>
@@ -23,7 +27,10 @@ Capture captureResult(bool applied, bool queried, quint32 flags) {
     return applied && queried && flags == 0x11 ? Capture::Requested : Capture::Failed;
 }
 Capture protect(QWidget &window) {
-#ifdef Q_OS_WIN
+#ifdef Q_OS_ANDROID
+    Q_UNUSED(window);
+    return mobile::secureWindow() ? Capture::Requested : Capture::Failed;
+#elif defined(Q_OS_WIN)
     if (!window.isWindow() || QOperatingSystemVersion::current() <
             QOperatingSystemVersion(QOperatingSystemVersion::Windows, 10, 0, 19041))
         return Capture::Unavailable;
@@ -40,7 +47,7 @@ Capture protect(QWidget &window) {
 }
 QString protectionNote(Capture state) {
     switch (state) {
-    case Capture::Requested: return "Windows exclusion requested. Capture is still possible.";
+    case Capture::Requested: return "Screen exclusion requested. Capture is still possible.";
     case Capture::Failed: return "Capture exclusion failed. Screen capture is possible.";
     default: return "No capture exclusion on this platform.";
     }
@@ -96,6 +103,12 @@ void Importer::start(QString file, int seconds,
     cancel();
     active = true;
     callback = std::move(done);
+#ifdef Q_OS_ANDROID
+    source.format = {Kind::Image, seconds, false, 1};
+    if (!source.format.valid() || !mobile::readPhoto(file, source))
+        return finish("Choose a readable photo up to 32 MiB.");
+    return finish({});
+#endif
     QFileInfo info(file);
     if (!info.isFile() || !info.isReadable() || info.size() <= 0 || info.size() > MaxFile)
         return finish("Choose a readable local file up to 32 MiB.");
@@ -224,10 +237,16 @@ void Viewer::reset(bool discard) {
     frame.clear();
     if (discard) item.clear();
     if (device) {
+#ifdef Q_OS_ANDROID
+        AAudioStream_requestStop(device);
+        AAudioStream_close(device);
+        device = nullptr;
+#else
         SDL_ClearQueuedAudio(device);
         SDL_CloseAudioDevice(device);
         device = 0;
         SDL_QuitSubSystem(SDL_INIT_AUDIO);
+#endif
     }
     hide();
 }
@@ -243,6 +262,20 @@ void Viewer::changeEvent(QEvent *event) {
 bool Viewer::play() {
     if (!item.begin()) return false;
     auto f = item.info();
+#ifdef Q_OS_ANDROID
+    AAudioStreamBuilder *builder = nullptr;
+    if (f.sound && AAudio_createStreamBuilder(&builder) == AAUDIO_OK) {
+        AAudioStreamBuilder_setFormat(builder, AAUDIO_FORMAT_PCM_I16);
+        AAudioStreamBuilder_setSampleRate(builder, 24000);
+        AAudioStreamBuilder_setChannelCount(builder, 1);
+        if (AAudioStreamBuilder_openStream(builder, &device) == AAUDIO_OK &&
+            AAudioStream_requestStart(device) != AAUDIO_OK) {
+            AAudioStream_close(device);
+            device = nullptr;
+        }
+        AAudioStreamBuilder_delete(builder);
+    }
+#else
     if (f.sound && SDL_InitSubSystem(SDL_INIT_AUDIO) == 0) {
         SDL_AudioSpec spec{};
         spec.freq = 24000;
@@ -255,6 +288,7 @@ bool Viewer::play() {
         if (device) SDL_PauseAudioDevice(device, 0);
         else SDL_QuitSubSystem(SDL_INIT_AUDIO);
     }
+#endif
     if (!device && f.kind == Kind::Sound) { reset(); return false; }
     QString note = protectionNote(protect(*this));
     if (f.sound && !device) note += " Audio unavailable.";
@@ -277,8 +311,12 @@ void Viewer::advance() {
     } catch (...) { return reset(); }
     if (device) {
         const auto pcm = frame.bytes.constData() + f.pixels();
+#ifdef Q_OS_ANDROID
+        if (AAudioStream_write(device, pcm, Audio / 2, 100000000) != Audio / 2) return reset();
+#else
         if (SDL_GetQueuedAudioSize(device) > 2 * Audio ||
             SDL_QueueAudio(device, pcm, Audio) != 0) return reset();
+#endif
         OPENSSL_cleanse(frame.bytes.data() + f.pixels(), Audio);
     }
     ++index;

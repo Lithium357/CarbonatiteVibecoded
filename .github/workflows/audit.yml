@@ -18,28 +18,25 @@ jobs:
         run: |
           apt-get update
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            ca-certificates cmake curl g++ git libssl-dev libsdl2-dev ffmpeg make ninja-build python3 qt6-base-dev qt6-qpa-plugins
+            ca-certificates cmake curl g++ git libssl-dev libsdl2-dev ffmpeg make ninja-build strace qt6-base-dev qt6-qpa-plugins
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
       - name: Fetch pinned NIST fixtures
         run: |
-          mkdir -p build/vectors
-          base=https://raw.githubusercontent.com/usnistgov/ACVP-Server/3adf0837732eab0f801b387692b2db2166687208/gen-val/json-files
-          for name in ML-KEM-keyGen-FIPS203 ML-DSA-keyGen-FIPS204 ML-KEM-encapDecap-FIPS203 ML-DSA-sigGen-FIPS204 ML-DSA-sigVer-FIPS204
-          do
-            curl --retry 3 -fsSL "$base/$name/internalProjection.json" -o "build/vectors/$name.json"
-          done
+          cmake -Doutput=build/vectors -P AuditTests/vectors.cmake
       - name: Build and test with loopback and offscreen Qt
         run: |
           cmake -S . -B build -DBUILD_TESTING=ON -DCMAKE_BUILD_TYPE=Release -DACVP_DIR="$PWD/build/vectors"
           cmake --build build --parallel 2
           ctest --test-dir build --no-tests=error --output-on-failure
-          python3 AuditTests/debian.py build/Carbonatite > build/libraries.csv
-          python3 AuditTests/sbom.py build/libraries.csv > build/linux.cdx.json
-          python3 AuditTests/sbom.py AuditTests/linux-libraries.csv | cmp - AuditTests/linux.cdx.json
+          build/harness trace build/loopback
+          build/debian build/Carbonatite > build/libraries.csv
+          build/sbom < build/libraries.csv > build/linux.cdx.json
+          build/sbom < AuditTests/linux-libraries.csv > build/rebuilt.cdx.json
+          cmake -E compare_files build/rebuilt.cdx.json AuditTests/linux.cdx.json
       - name: Exercise release packaging without publishing
-        run: sh AuditTests/package.sh
+        run: cmake -P AuditTests/package.cmake
 
   windows:
     runs-on: windows-2025
@@ -66,13 +63,7 @@ jobs:
             mingw-w64-ucrt-x86_64-qt6-base
       - name: Fetch pinned NIST fixtures
         run: |
-          set -eu
-          mkdir -p build/vectors
-          base=https://raw.githubusercontent.com/usnistgov/ACVP-Server/3adf0837732eab0f801b387692b2db2166687208/gen-val/json-files
-          for name in ML-KEM-keyGen-FIPS203 ML-DSA-keyGen-FIPS204 ML-KEM-encapDecap-FIPS203 ML-DSA-sigGen-FIPS204 ML-DSA-sigVer-FIPS204
-          do
-            curl --retry 3 -fsSL "$base/$name/internalProjection.json" -o "build/vectors/$name.json"
-          done
+          cmake -Doutput=build/vectors -P AuditTests/vectors.cmake
       - name: Windows x64 Release and loopback tests
         run: |
           set -eu
@@ -81,4 +72,4 @@ jobs:
           cmake --build build --parallel 2
           ctest --test-dir build --no-tests=error --output-on-failure
       - name: Exercise release packaging without publishing
-        run: sh AuditTests/package.sh
+        run: cmake -P AuditTests/package.cmake
