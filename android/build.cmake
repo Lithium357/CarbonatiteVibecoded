@@ -27,7 +27,7 @@ set(qt https://download.qt.io/online/qtsdkrepository)
 fetch("${qt}/linux_x64/desktop/qt6_683/qt6_683/qt.qt6.683.linux_gcc_64/6.8.3-0-202503201345qtbase-Linux-RHEL_8_10-GCC-Linux-RHEL_8_10-X86_64.7z"
       d8fe882cae71284a7ca906b70b42840376882fe96f22fce1ba5a7a70ceeec799 6.8.3/gcc_64)
 fetch("${qt}/linux_x64/desktop/qt6_683/qt6_683/qt.qt6.683.linux_gcc_64/6.8.3-0-202503201345icu-linux-Rhel8.6-x86_64.7z"
-      a2543496e1280c6fa348e0791def5026d5bde9e5749d9fc2244866ab0bee8aed 6.8.3/gcc_64)
+      a2543496e1280c6fa348e0791def5026d5bde9e5749d9fc2244866ab0bee8aed 6.8.3/gcc_64/lib)
 fetch("${qt}/all_os/android/qt6_683/qt6_683_x86_64/qt.qt6.683.android_x86_64/6.8.3-0-202503201334qtbase-Linux-RHEL_8_10-Clang-Android-Android_ANY-X86_64.7z"
       15daf309da20896f59f66dd8e3eff6d94c678609081de0aa3ac5342dfa94a64c 6.8.3/android_x86_64)
 fetch(https://github.com/openssl/openssl/releases/download/openssl-3.5.4/openssl-3.5.4.tar.gz
@@ -37,6 +37,7 @@ set(ENV{PATH} "${ndk}/toolchains/llvm/prebuilt/linux-x86_64/bin:$ENV{PATH}")
 fetch("${qt}/all_os/android/qt6_683/qt6_683_arm64_v8a/qt.qt6.683.android_arm64_v8a/6.8.3-0-202503201334qtbase-MacOS-MacOS_13-Clang-Android-Android_ANY-ARM64.7z"
       83b195dc06e8543011c7a0abe4442789027bf110ba37d28dc2574d3401e537c1 6.8.3/android_arm64_v8a)
 set(host "${out}/6.8.3/gcc_64")
+set(ENV{LD_LIBRARY_PATH} "${host}/lib:$ENV{LD_LIBRARY_PATH}")
 foreach(abi x86_64 arm64-v8a)
   set(tests OFF)
   if(abi STREQUAL "x86_64")
